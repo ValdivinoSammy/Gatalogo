@@ -1,0 +1,49 @@
+.barra-recurso, .barra-valores {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.barra-medida { flex: 1; min-width: 0; }
+
+.barra-valores {
+    justify-content: space-between;
+    font-size: .9rem;
+    flex-wrap: wrap;
+}
+
+.barra-recurso button {
+    width: 38px;
+    padding: 0;
+    font-size: 1.4rem;
+    color: var(--cor-texto-secundario);
+    background: var(--cor-fundo-secundario);
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: var(--raio-grande);
+}
+
+.barra-recurso button:hover:not(:disabled) {
+    background: white;
+    border-color: var(--cor-borda);
+}
+
+.barra-trilho {
+    height: 11px;
+    margin-top: 5px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #e5dce9;
+}
+
+.barra-trilho > div {
+    height: 100%;
+    border-radius: inherit;
+    transition: width .65s ease-in-out;
+}
+
+.barra-vida { background: linear-gradient(90deg, #993657, #da6481); }
+.barra-mana { background: linear-gradient(90deg, #50479a, #788de5); }
+
+@media (prefers-reduced-motion: reduce) {
+    .barra-trilho > div { transition: none; }
+}

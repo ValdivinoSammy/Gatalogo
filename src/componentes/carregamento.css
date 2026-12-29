@@ -1,0 +1,68 @@
+.carregamento {
+    grid-column: 1 / -1;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 22px;
+    padding: 32px 16px;
+    min-height: clamp(230px, 48dvh, 510px);
+    color: var(--cor-texto-secundario);
+    text-align: center;
+    animation: revelar-carregamento .18s ease-out .15s backwards;
+}
+
+.carregamento p {
+    margin: 0;
+    font: 700 clamp(1rem, 2vw, 1.15rem) / 1.5 'Libre Baskerville', serif;
+    text-wrap: balance;
+}
+
+.carregamento-simbolo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--cor-fundo-secundario);
+    box-shadow: inset 0 0 0 3px var(--cor-borda-hover);
+}
+
+.carregamento-simbolo svg { width: 51%; }
+
+.carregamento-anel {
+    position: absolute;
+    inset: 0;
+    border: 3px solid transparent;
+    border-top-color: var(--cor-texto-secundario);
+    border-right-color: var(--cor-texto);
+    border-radius: 50%;
+    animation: girar-carregamento 1.65s linear infinite;
+}
+
+.carregamento-anel::after {
+    content: "";
+    position: absolute;
+    right: 5%;
+    bottom: 5%;
+    width: 18%;
+    aspect-ratio: 1;
+    background: var(--cor-texto-secundario);
+    clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+}
+
+.carregamento.compacto { min-height: 0; padding: 14px 6px; gap: 12px; }
+.carregamento.compacto .carregamento-simbolo { width: 64px; }
+.carregamento.compacto p { font-size: .95rem; }
+
+@keyframes girar-carregamento {
+    to { transform: rotate(1turn); }
+}
+
+@keyframes revelar-carregamento {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carregamento, .carregamento-anel { animation: none; }
+}

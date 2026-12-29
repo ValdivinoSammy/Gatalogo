@@ -1,0 +1,86 @@
+.header .sino-abrir {
+  position: absolute;
+  right: 59px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+}
+.header .sino-abrir:hover { background: var(--cor-fundo); }
+.header .sino-abrir span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 19px;
+  padding: 0 4px;
+  border-radius: 20px;
+  font: bold 12px/19px sans-serif;
+  background: var(--cor-texto);
+  color: var(--cor-fundo-secundario);
+}
+@media (min-width: 652px) {
+  .header .list-ul > .perfil { margin-left: 45px; }
+  .header:has(.conta-atalho:not(.conta-atalho-avatar)) .sino-abrir { right: 81px; }
+}
+@media (max-width: 651px) {
+  .header .sino-abrir { position: relative; right: auto; margin-left: auto; }
+  .header .menu { z-index: 1; }
+}
+.convites-modal {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(410px, 92vw);
+  max-height: 85dvh;
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: 16px;
+  border: 1px solid var(--cor-borda-hover);
+  background: var(--cor-fundo-secundario);
+  color: var(--cor-texto);
+  font: 1rem/1.5 'Lora', serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow: 0 12px 48px #180d3040;
+}
+.convites-modal::backdrop { background: #140e24a1; }
+.convites-modal[open], .convites-modal form { display: grid; gap: 14px; }
+.convites-modal :is(h2,h3,p) { margin: 0; }
+.convites-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--cor-borda-hover);
+  padding-bottom: 8px;
+}
+.convites-modal button { min-height: 44px; font-size: 1rem; }
+.convites-modal .convites-topo button {
+  padding: 0;
+  width: 44px;
+  font: 26px sans-serif;
+  background: transparent;
+  color: inherit;
+  border: none;
+}
+.convites-modal .convites-topo button:hover { background: var(--cor-fundo); }
+.convites-modal article {
+  border: 1px solid var(--cor-borda-hover);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--cor-fundo);
+}
+.convites-modal h3 { margin: 4px 0 14px; font-size: 1.3rem; }
+.convites-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.convites-acoes button:first-child {
+  background: var(--cor-fundo-secundario);
+  border: 1px solid var(--cor-borda-hover);
+  color: inherit;
+}
+.convites-acoes button:first-child:hover { border-color: currentColor; }
+.convites-modal form label { font-weight: bold; margin-bottom: -8px; }
+.convites-modal form p { font-size: .93rem; }
+.convites-modal input { box-sizing: border-box; padding: 10px; }

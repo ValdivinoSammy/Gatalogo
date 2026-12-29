@@ -1,0 +1,265 @@
+
+
+.header {
+    display: flex;
+
+    background-color: var(--cor-fundo-secundario);
+    border-bottom: 2px solid var(--cor-borda-hover) ;
+    align-items: center;
+    
+
+    height: 70px;
+    width: 100%;
+    flex-shrink: 0;
+
+    position: sticky;
+    top: 0;
+
+    z-index: 999;
+}
+
+.title-logo {
+    height: 100%;
+
+    flex-shrink: 0;
+
+    min-height: 0;
+    min-width: 0;
+    
+    display: flex;
+    align-items: center;
+
+    
+}
+
+.gatologo {
+    padding: 0 40px;
+    border-right: 2px  solid var(--cor-borda-hover);
+    cursor: pointer;
+}
+
+.menu {
+    display: flex;
+
+    min-height: 0;
+    min-width: 0;
+
+    height: 100%;
+    flex: 1;
+}
+
+
+.list-ul {
+    width: 100%;
+    min-height: 0;
+    min-width: 0;
+
+    margin: 0;
+    list-style: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+
+.list-li {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.item-list {
+    font-size: 18px;
+    font-weight: 700;
+
+    padding: var(--padding-TB-pequeno);
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    transition: var(--transicao);
+}
+
+.perfil {
+    padding: var(--padding-LR-medio);
+}
+
+.redit-select {
+    border: none;
+    background-color: var(--cor-fundo-secundario);
+
+    &:focus {
+    outline: none;
+    }
+}
+
+.rpg {
+    width: 58px;
+}
+
+.selected {
+    border-bottom: 3px solid var(--cor-borda);
+    color: var(--cor-texto-secundario);
+}
+
+.title {
+    font-size: 1.8em;
+}
+
+.nomes-perfil {
+}
+
+.nomes-perfil li {
+    font-size: 18px;
+}
+
+.nomes-perfil small {
+    font-size: 12px;
+}
+
+.img-icon {
+    display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+
+    border-radius: 50%;
+}
+
+.perfil .conta-atalho.conta-atalho-avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.img-sino {
+    width: 30px;
+    aspect-ratio: 1;
+}
+
+.menu-title {
+    display: none;
+}
+
+.btn-menu {
+    display: none;
+    margin: 0 5px;
+}
+
+.btn-menu-close {
+    display: none;
+}
+
+.saindo {
+    animation: desaparecer 300ms ease forwards;
+}
+
+.entrando {
+    animation: desaparecer 300ms ease forwards reverse;
+}
+
+@keyframes desaparecer {
+        0% {
+            opacity: 1;
+            transform: translate(0) scale(1);
+        }
+
+        100% {
+            opacity: 0;
+            transform: translate(20px,-20px) scale(0.95);
+        }
+    }
+
+@media screen and (max-width: 651px) {
+    .header {
+        justify-content: space-between;
+    }
+
+    .menu {
+        max-width: 200px;
+        position: fixed;
+        top: 0;
+        right: 0;
+
+    }
+
+    .list-ul {
+        background-color: var(--cor-fundo-secundario);
+        border-left: 1px solid var(--cor-borda);
+
+        flex-direction: column;
+        padding: 0 10px;
+        align-items: inherit;
+        
+    }
+    .list-li {
+        flex-direction: column;
+        width: 100%;
+        max-width: 200px;
+        gap: 5px;
+        align-items: inherit;
+
+        text-align: center;
+    }
+    .item-list {
+        padding: var(--padding-medio);
+    }
+
+    .perfil {
+        justify-content: center;
+
+        border-top: 2px solid var(--cor-borda-hover);
+    }
+    .rpg {
+        width:inherit;
+        
+    }
+    .btn-menu {
+        display:inherit;
+    }
+    .btn-menu-close {
+        display: inherit;
+
+        position: absolute;
+
+        background-color: var(--cor-fundo-secundario);
+        padding: 0;
+        margin: 5px 0 0 5px;
+
+        font-size: 14px;
+
+        &:hover {
+            background-color: var(--cor-fundo-secundario);
+            border: 1px solid transparent;
+        }
+    }
+
+    .d-n {
+        display: none;
+    }
+
+    .invisible-div {
+        display: none;
+
+        height: 100%;
+        flex: 1;
+    }
+
+    .menu-title {
+        display: block;
+        margin-bottom: 0;
+        padding-bottom: 19.920px;
+
+        border-bottom: 2px solid var(--cor-borda-hover);
+    }
+    .redit-select {
+        background-color: inherit;
+    }
+}

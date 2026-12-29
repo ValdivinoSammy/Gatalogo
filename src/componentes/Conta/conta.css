@@ -1,0 +1,242 @@
+.conta {
+    flex: 1;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    padding: clamp(12px, 3dvh, 24px) 16px;
+
+    background: var(--cor-fundo) url("/fundos/mesa-rpg-conta.jpg") center / cover no-repeat;
+}
+
+@media (max-width: 600px) {
+    .conta {
+        background-position: 76% center;
+    }
+}
+
+.conta-card {
+
+    width: min(100%, 420px);
+
+    padding: clamp(16px, 3dvh, 24px);
+    display: grid;
+    gap: clamp(10px, 2dvh, 16px);
+
+    background-color: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+}
+
+.conta-card h1 {
+    font-size: clamp(1.4rem, 5vw, 1.8rem);
+}
+
+.conta-form {
+    display: grid;
+    gap: 8px;
+}
+
+.conta-form label {
+    font-weight: 700;
+}
+
+.conta-form input {
+    width: 100%;
+    min-height: 44px;
+    margin: 0 0 6px;
+    padding: 8px 12px;
+    font: inherit;
+    color: inherit;
+    background-color: var(--cor-fundo);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pequeno);
+}
+
+.conta-card button,
+.perfil .conta-atalho {
+    min-height: 44px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.conta-enviar:not(:disabled) {
+    background-color: var(--cor-texto-secundario);
+    color: var(--cor-fundo-secundario);
+}
+
+.conta-alternar:not(:disabled),
+.perfil .conta-atalho {
+    background-color: transparent;
+    color: var(--cor-texto-secundario);
+    border-color: var(--cor-borda-hover);
+}
+
+.conta-card :focus-visible,
+.perfil .conta-atalho:focus-visible {
+    outline: 2px solid var(--cor-borda);
+    outline-offset: 2px;
+}
+
+.conta-status {
+    padding: 10px;
+    background-color: var(--cor-fundo);
+    border-radius: var(--raio-pequeno);
+}
+
+.conta-erro {
+    border: 1px solid var(--cor-erro);
+}
+
+.foto-perfil {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    justify-self: center;
+}
+
+.conta-card, .conta-form, .conta-form input {
+    min-width: 0;
+}
+
+.conta-email {
+    overflow-wrap: anywhere;
+}
+
+.conta-importacao {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pequeno);
+    overflow-wrap: anywhere;
+}
+
+.conta-importacao label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+}
+
+.conta-importacao input[type="checkbox"] {
+    flex: 0 0 20px;
+    min-height: 20px;
+    margin: 0;
+    accent-color: var(--cor-texto-secundario);
+}
+
+.perfil-imagem {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+}
+
+.perfil-imagem .perfil-trocar {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--cor-texto-secundario);
+    font-size: 1.1rem;
+}
+
+.perfil-trocar span {
+    position: relative;
+}
+
+.perfil-trocar .foto-perfil {
+    display: block;
+    border: 2px solid var(--cor-borda-hover);
+}
+
+.perfil-trocar svg {
+    position: absolute;
+    right: -3px;
+    bottom: 0;
+    width: 32px;
+    height: 32px;
+    padding: 5px;
+    border-radius: 50%;
+    border: 2px solid var(--cor-fundo-secundario);
+    background: var(--cor-texto);
+    color: white;
+}
+
+.perfil-trocar:hover svg {
+    background: var(--cor-texto-secundario);
+}
+
+.conta-card .perfil-tema {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+    border: 1px solid var(--cor-borda-hover);
+    font: 600 1rem 'Lora', serif;
+}
+.conta-card .perfil-tema:hover { border-color: var(--cor-borda); }
+.perfil-tema span {
+    width: 44px;
+    height: 24px;
+    margin-left: auto;
+    padding: 3px;
+    border-radius: 16px;
+    background: var(--cor-texto);
+}
+.perfil-tema span::after {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--cor-fundo-secundario);
+}
+.perfil-tema[aria-checked=true] span::after { transform: translateX(20px); }
+@media (prefers-reduced-motion: no-preference) {
+    .perfil-tema span::after { transition: transform .18s ease-out; }
+}
+
+html:has(.janela-perfil[open]) {
+    overflow: hidden;
+}
+
+.janela-perfil {
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--cor-fundo);
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+.janela-perfil::-webkit-scrollbar { display: none; }
+.janela-perfil .conta { min-height: 100%; }
+
+.conta-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.conta-card .perfil-voltar {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 24px;
+    padding-inline: 12px;
+}
+
+.conta-card .perfil-voltar:hover {
+    background: var(--cor-fundo);
+    border-color: var(--cor-borda);
+}

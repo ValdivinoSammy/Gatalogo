@@ -1,0 +1,286 @@
+.box {
+   min-height: 0;
+   min-width: 0;
+
+}
+
+.welcome-banner {
+    width: 100%;
+    height: 200px;
+    
+    background-image: url("/fundos/backgroundGato.png");
+    background-size: cover;
+    background-position: center;
+}
+
+.welcome-message {
+    width: 100%;
+    max-width: 300px;
+    height: 100%;
+
+    margin-left: 80px;
+    padding: 10px 0px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+}
+
+.no-m {
+    margin: 0;
+}
+
+.bl {
+    border-left: 2px solid var(--cor-texto-secundario);
+    padding-left: 10px;
+}
+
+.p-lr {
+    padding: var(--padding-LR-medio);
+}
+
+.fw {
+    font-weight: 900;
+}
+
+.fs-menor {
+    font-size: 1em;
+    font-weight: 500;
+}
+
+.p-fs {
+    font-size: 15px;
+    line-height: 16px;
+
+    min-height: 0;   
+
+    text-shadow: 1px 1px 2px #fff;
+}
+
+.edit-btn {
+    padding: 2px 12px;
+    border-radius: 25px;
+}
+
+.txt-white {
+    color: white;
+}
+
+.FichasBG {
+    background-image: url("/fundos/backgroundFicha.png");
+}
+
+.CampanhasBG {
+    background-image: url("/fundos/backgroundCampanha.png");
+}
+
+.SistemaBG {
+    background-image: url("/fundos/backgroundSistema.png");
+}
+
+/* --------------------------- */
+
+.m-limite {
+    width: 100%;
+
+    padding: 0px 20px;
+
+}
+
+.main-conteudos {
+    display: flex;
+    gap: 10px;
+
+    padding: 25px 0;
+
+}
+
+.cards-conteudo {
+    height: 220px;
+    width: 33%;
+    min-width: 300px;
+
+    padding: 20px;
+
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: var(--raio-grande);
+
+    background-size: cover;
+    background-position: right;
+}
+
+.card-infos {
+    width: 210px;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.name-conteudo {
+    height: 55px;
+    display: flex;
+    gap: 15px;
+
+}
+
+.sobre-conteudo {
+    flex: 1;
+
+}
+
+.btn-conteudo {
+    flex-shrink: 0;
+    height: 30px;
+}
+
+.icon-conteudo {
+    height: 100%;
+    width: 40px;
+
+    flex-shrink: 0;
+    
+    border: 1px solid var(--cor-borda);
+}
+
+
+/* -------------------------------- */
+
+.apoiadores-banner {
+    position: relative;
+    padding: var(--padding-TB-grande);
+
+    background-color: var(--cor-texto);
+    border-radius: var(--raio-medio);
+}
+
+.sobre-apoiadores {
+    min-height: 120px;
+    max-width: 500px ;
+
+    margin: auto;
+    text-align: center;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.ca-btn {
+    position: absolute;
+    padding: 4px 12px;
+
+    right: 40px;
+
+    color: var(--cor-texto-secundario);
+    font-weight: 700;
+
+    border-radius: 25px;
+    background-color: var(--cor-fundo);
+
+    &:hover {
+        background-color: var(--cor-fundo-secundario);
+    }
+}
+
+
+/* -------------------- */
+
+footer {
+
+    margin-top: 25px;
+    padding: 30px 0;
+    
+    border-top: 1px solid var(--cor-borda);
+}
+
+.footer-center {
+    width: 100%;
+    height: 70px;
+    max-width: 500px;
+    min-height: 0;
+    min-width: 0;
+
+    margin: auto;
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.card-footer {
+    height: 100%;
+    min-height: 0;
+    min-width: 0;    
+
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 10px 25px;
+
+    border: 2px solid var(--cor-borda-hover);
+    border-radius: var(--raio-grande);
+    background-color: var(--cor-fundo);
+
+    cursor: pointer;
+    transition: var(--transicao);
+
+    &:hover {
+        border: 2px solid var(--cor-borda);
+        color: var(--cor-texto-secundario);
+    }
+}
+
+.icons-footer {
+    height: 30px;
+    aspect-ratio: 1;
+
+}
+
+
+@media screen and (max-width: 960px) {
+    
+
+    .main-conteudos {
+        flex-direction: column;
+
+    }
+    .cards-conteudo {
+        width: 100%;
+    }
+
+    .ca-btn {
+        position:inherit;
+    }
+
+}
+
+@media screen and (max-width: 570px) {
+    .welcome-message {
+        margin-left: 20px;
+    }
+
+    .footer-center {
+        flex-direction: column;
+        height:inherit;
+
+        max-width: 170px;
+    }
+
+    .card-footer {
+        width: 100%;
+    }
+
+    .sobre-apoiadores {
+        padding: 0 10px;
+    }
+}

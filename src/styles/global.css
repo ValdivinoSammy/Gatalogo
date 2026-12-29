@@ -1,0 +1,207 @@
+:root {
+    /* Fundos */
+    --cor-fundo: #EAE1EF;
+    --cor-fundo-secundario: #FAF7FB;
+    --cor-superficie: #202020;
+    --cor-superficie-hover: #2A2A2A;
+    --cor-superficie-ativa: #333333;
+
+    /* Textos */
+    --cor-texto: #795C8F;
+    --cor-texto-secundario: #4B305F;
+    --cor-texto-suave: #BBA5CA;
+
+    /* Bordas */
+    --cor-borda: #795C8F;
+    --cor-borda-hover: #BBA5CA;
+
+    /* Destaques e interações */
+    --cor-principal: #E0E0E0;
+    --cor-principal-hover: #FFFFFF;
+    --cor-selecao: #404040;
+
+    /* Botões */
+    --botao-fundo: #E5E5E5;
+    --botao-hover: #FFFFFF;
+    --botao-texto: #121212;
+
+    --botao-secundario-fundo: #292929;
+    --botao-secundario-hover: #383838;
+    --botao-secundario-texto: #F5F5F5;
+
+    /* Estados */
+    --cor-sucesso: #4ADE80;
+    --cor-alerta: #FBBF24;
+    --cor-erro: #F87171;
+    --cor-informacao: #60A5FA;
+
+    /* Formulários */
+    --campo-fundo: #181818;
+    --campo-borda: #383838;
+    --campo-borda-foco: #B3B3B3;
+    --campo-placeholder: #777777;
+
+    /* Sombras */
+    --sombra: 0 4px 12px #00000040;
+    --sombra-forte: 0 8px 24px #00000060;
+
+    /* Dimensões */
+    --raio-pequeno: 4px;
+    --raio-medio: 8px;
+    --raio-grande: 12px;
+
+    /* Animações */
+    --transicao: all 300ms ease;
+
+    /* paddings */
+    --padding-pequeno: 5px;
+    --padding-TB-pequeno: 5px 0px;
+    --padding-LR-pequeno: 0px 5px;
+
+    --padding-medio: 10px;
+    --padding-TB-medio: 10px 0px;
+    --padding-LR-medio: 0px 10px;
+
+    --padding-grande: 15px;
+    --padding-TB-grande: 15px 0px;
+    --padding-LR-grande: 0px 15px;
+}
+
+/* ===== CONFIGURAÇÃO GLOBAL ===== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* ===== TÍTULOS E TEXTOS ===== */
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--cor-texto-secundario);
+    line-height: 1.25;
+}
+
+p {
+    color: var(--cor-texto-secundario);
+}
+
+small {
+    color: var(--cor-texto-suave);
+}
+
+/* ===== LINKS ===== */
+
+a {
+    color: var(--cor-texto);
+    text-decoration: none;
+    transition: color var(--transicao);
+}
+
+a:hover {
+    color: var(--cor-texto-secundario);
+}
+
+/* ===== BOTÕES ===== */
+
+button {
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    background-color: var(--cor-texto);
+    border-radius: var(--raio-medio);
+
+    background-color: var(--botao-fundo);
+    color: var(--botao-texto);
+
+    font: inherit;
+    cursor: pointer;
+
+    transition:
+        background-color var(--transicao),
+        color var(--transicao),
+        border-color var(--transicao);
+}
+
+button:hover {
+    background-color: var(--botao-hover);
+    border-color: var(--cor-borda-hover);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ===== CAMPOS DE FORMULÁRIO ===== */
+
+input,
+textarea,
+select {
+    padding: 10px 12px;
+
+    background-color: var(--cor-principal-hover);
+    color: var(--cor-texto);
+
+    border: none;
+
+    font: inherit;
+
+    transition: var(--transicao);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--campo-placeholder);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 1px solid var(--campo-borda-foco);
+    border-color: var(--campo-borda-foco);
+}
+
+textarea {
+    resize: vertical;
+}
+
+option {
+    background-color: var(--cor-superficie);
+    color: var(--cor-texto);
+}
+
+/* ===== ELEMENTOS DE CONTEÚDO ===== */
+
+hr {
+    border: none;
+    border-top: 1px solid var(--cor-borda);
+}
+
+img, video {
+    max-width: 100%;
+}
+
+::selection {
+    background-color: #555555;
+    color: #FFFFFF;
+}
+
+/* ===== FOCO E ACESSIBILIDADE ===== */
+
+:focus-visible {
+    outline: 2px solid var(--cor-principal);
+    outline-offset: 3px;
+}

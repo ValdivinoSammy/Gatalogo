@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;500;600&display=swap');
+
+html, body, #root {
+    width: 100%;
+    min-height: 100%;
+    scrollbar-width: none;
+
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+#root {
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: flex;
+}
+
+h1, h2, h3 {
+    font-family: 'Libre Baskerville', serif;
+}
+
+nav, button {
+    font-family: 'Cormorant Garamond', serif;
+}
+
+p, li, select{
+    font-family: 'Lora', serif;
+}

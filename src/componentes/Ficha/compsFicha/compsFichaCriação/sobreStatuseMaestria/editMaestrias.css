@@ -1,0 +1,9 @@
+.ajust {
+    padding: var(--padding-TB-pequeno);
+}
+
+.masterView-ajust {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

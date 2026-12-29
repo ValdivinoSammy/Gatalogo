@@ -1,0 +1,80 @@
+import Carregamento from "./componentes/Carregamento.jsx";
+import { useContext, useEffect, useState } from 'react';
+import { MenuContext } from './contexts/MenuContext';
+import { FichaProvider } from './contexts/FichaProvider.jsx';
+import Header from './componentes/Header/Header';
+import TelaInicial from './componentes/TelaInicial/TelaInicial';
+import Ficha from './componentes/Ficha/Ficha';
+import Campanha from './componentes/Campanha/Campanha';
+import Conta from './componentes/Conta/Conta.jsx';
+import { acompanharSessao, authConfigurado } from './services/auth.js';
+import { carregarPerfil, mensagemBanco } from './services/banco.js';
+import './App.css';
+
+
+function App() {
+  const { perfilAberto, setPerfilAberto, conteudoAtual, setConteudoAtual, setselectedAtual } = useContext(MenuContext);
+  const [sessao, setSessao] = useState(null);
+  const [carregandoSessao, setCarregandoSessao] = useState(authConfigurado);
+
+  useEffect(() => {
+    if (!authConfigurado) return;
+
+    return acompanharSessao(novaSessao => {
+      setSessao(novaSessao);
+      setCarregandoSessao(false);
+    });
+  }, []);
+
+  const usuarioId = sessao?.user.id;
+  const [perfil, setPerfil] = useState(null);
+  const perfilAtual = perfil?.id === usuarioId ? perfil : null;
+
+  const modoLocal = perfilAtual?.pendente;
+
+  useEffect(() => {
+    if (!usuarioId) return;
+    let ativo = true;
+    carregarPerfil(usuarioId)
+      .then(dados => { if (ativo) setPerfil(dados); })
+      .catch(erro => { if (ativo) setPerfil({ id: usuarioId, erro: mensagemBanco(erro), pendente: erro.code === "PGRST205" }); });
+    return () => { ativo = false; };
+  }, [usuarioId]);
+
+  function concluirLogin(novaSessao) {
+    setPerfilAberto(false);
+    setSessao(novaSessao);
+    setConteudoAtual("Inicio");
+    setselectedAtual("Inicio");
+  }
+
+  return (
+    <>
+      <Header usuario={sessao?.user} foto={perfilAtual?.imagem} />
+      {conteudoAtual === "Inicio" && <TelaInicial />}
+      <FichaProvider key={"fichas-" + (modoLocal ? "local" : usuarioId || "visitante")} dono={modoLocal ? null : usuarioId}>
+        {conteudoAtual === "Fichas" && (
+          carregandoSessao || (usuarioId && !perfilAtual) ? <Carregamento icone="fichas" mensagem="Buscando suas fichas…" /> :
+          <>
+            {modoLocal && <p role="status">Banco em configuração. As fichas abaixo são locais deste navegador.</p>}
+            <Ficha />
+          </>
+        )}
+      </FichaProvider>
+      {conteudoAtual === "Campanhas" && (carregandoSessao
+        ? <Carregamento icone="campanhas" mensagem="Buscando suas campanhas…" />
+        : <Campanha key={"campanha-" + usuarioId} usuarioId={usuarioId} />)}
+      {conteudoAtual === "Sistema" && (
+        <main className="m-limite">
+          <h1>Sistemas</h1>
+          <p>A criação de sistemas ainda está em desenvolvimento.</p>
+          <button onClick={() => { setConteudoAtual("Inicio"); setselectedAtual("Inicio"); }}>Voltar ao início</button>
+        </main>
+      )}
+      {(perfilAberto || conteudoAtual === "Conta") && <Conta key={"conta-" + usuarioId} voltar={perfilAberto ? () => setPerfilAberto(false) : undefined} perfil={perfilAtual} aoSalvar={setPerfil} sessao={sessao} carregando={carregandoSessao} aoEntrar={concluirLogin} />}
+    </>
+  )
+}
+
+
+export default App

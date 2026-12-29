@@ -1,0 +1,159 @@
+.cp {
+    --linha: 1px solid var(--cor-borda-hover);
+    --papel: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+    font-family: 'Lora', serif;
+    overflow-wrap: anywhere;
+    padding-bottom: 48px;
+}
+
+.cp :is(h1,h2,h3,p,dl,dd) { margin: 0; }
+.cp :is(button,input) { min-height: 44px; font-weight: 700; font-size: 1.1rem; }
+.cp input:not([type=checkbox]) {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    border: var(--linha);
+    border-radius: var(--raio-medio);
+}
+.cp :focus-visible { outline: 2px solid var(--cor-borda); outline-offset: 2px; }
+.cp [role=alert] { color: #922956; }
+
+.cp-banner {
+    background: linear-gradient(90deg, #faf7fbec 0%, #faf7fbc9 28%, transparent 63%),
+                url("/fundos/campanhas-castelo.webp") 75% 7% / cover;
+    border-bottom: var(--linha);
+    padding: 0 5%;
+}
+.cp-banner > div {
+    max-width: 1100px;
+    margin: auto;
+    min-height: clamp(190px, 16vw, 300px);
+    display: grid;
+    align-content: center;
+    gap: 12px;
+}
+.cp h1 { font-size: clamp(1.65rem, 3vw, 2.45rem); }
+.cp h2 { font-size: 1.25rem; }
+.cp-centro {
+    width: min(90%, 1000px);
+    margin: 28px auto;
+    display: grid;
+    gap: 16px;
+}
+.cp-acoes, .cp-topo {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+.cp-acoes button { padding: 10px 20px; }
+.cp-acoes button[aria-expanded] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.cp-acoes button[aria-expanded=true] svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+    .cp-acoes button[aria-expanded] svg { transition: transform .2s ease; }
+}
+.cp .cp-claro, .cp-cartao, .cp-painel {
+    color: var(--cor-texto-secundario);
+    background: var(--papel);
+    border: var(--linha);
+    border-radius: var(--raio-grande);
+}
+.cp .cp-claro:hover, .cp-cartao:hover {
+    border-color: var(--cor-borda);
+    background-color: white;
+    box-shadow: 0 4px 14px #4b305f12;
+}
+.cp .cp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    padding: 6px 16px;
+    border-radius: 24px;
+    background: var(--cor-borda);
+    color: white;
+    border: 1px solid var(--cor-borda-hover);
+    box-shadow: 0 2px 6px #4b305f12;
+}
+.cp .cp-link:hover {
+    background: var(--cor-texto-secundario);
+    color: white;
+}
+.cp-painel { padding: 20px; min-width: 0; }
+.cp-criar {
+    width: min(100%, 560px);
+    margin: auto;
+    display: grid;
+    gap: 18px;
+    padding: clamp(18px, 4vw, 36px);
+}
+.cp-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+}
+.cp-form label { grid-column: 1 / -1; font-weight: 700; }
+.cp-divisor { display: flex; align-items: center; gap: 10px; }
+.cp-centro > .cp-divisor { margin-top: 16px; }
+.cp-divisor::after {
+    content: "";
+    flex: 1;
+    border-top: var(--linha);
+}
+.cp-divisor span {
+    font: bold .85rem 'Lora', serif;
+    padding: 3px 10px;
+    border: var(--linha);
+    border-radius: 20px;
+}
+.cp .cp-cartao {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 22px;
+    padding: 18px 26px;
+    align-items: center;
+    text-align: left;
+    background-image: linear-gradient(100deg, #faf7fb 55%, #faf7fb88 85%, #faf7fb),
+                      url("/fundos/backgroundAbaficha.png");
+    background-size: cover;
+    background-position: center;
+}
+.cp-cartao small {
+    color: var(--cor-texto);
+    font: 700 .78rem 'Lora', serif;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+.cp-cartao strong { display: block; font: 700 1.25rem/1.6 'Libre Baskerville', serif; }
+.cp-cartao > span:last-child { font-size: 1.6rem; }
+.cp-selo {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    aspect-ratio: 1;
+    background: var(--cor-fundo);
+    border: var(--linha);
+    border-radius: 50%;
+    font-size: 1.85rem;
+}
+
+@media (max-width: 680px) {
+    .cp-banner {
+        background-position: center, 78% center;
+        background-image: linear-gradient(90deg, #faf7fbf2, #faf7fbbd 49%, transparent 80%), url("/fundos/campanhas-castelo.webp");
+    }
+    .cp-banner > div { min-height: 190px; max-width: 58%; margin: 0; }
+    .cp-banner p { font-size: .9rem; }
+    .cp-acoes, .cp-topo { flex-direction: column; }
+    .cp-centro { margin-top: 18px; gap: 12px; }
+    .cp-form { grid-template-columns: 1fr; }
+    .cp .cp-cartao { padding: 16px 12px; gap: 12px; }
+    .cp-cartao strong { font-size: 1rem; }
+    .cp-cartao { min-width: 0; }
+    .cp-selo { width: 42px; font-size: 1.45rem; }
+}

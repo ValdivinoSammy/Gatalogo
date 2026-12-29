@@ -1,0 +1,531 @@
+.fichas-banner {
+    width: 100%;
+    height: 170px;
+
+    margin-bottom: 20px;
+
+    border-bottom: 1px solid var(--cor-borda-hover);
+    background-image: url("/fundos/backgroundAbaficha.png");
+    background-size: cover;
+    background-position: top;
+
+    display: flex;
+    align-items: center;
+}
+
+.fichas-message {
+    width: 100%;
+    max-width: 450px;
+    height: 80%;
+
+    margin-left: 70px;
+
+    padding: 10px 20px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+
+}
+
+.h1-fichas {
+    font-size: 2.5em;
+}
+
+.gap-20 {
+    gap: 20px;
+}
+
+/* ------------------------ body  */
+
+.ficha-card-lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    width: 250px;
+    min-height: 320px;
+
+    padding: 15px;
+    margin-bottom: 20px;
+
+    background-color: var(--cor-fundo-secundario);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+}
+
+.title-MF {
+    padding: 5px 0;
+    text-align: center;
+}
+
+.ul-card-lateral {
+    margin: 0;
+    padding: 5px 0;
+
+    border-top: 1px solid var(--cor-borda-hover);
+    list-style: none;
+}
+
+.list-ficha-card-lateral {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 4px 12px;
+
+    color: var(--cor-texto-secundario);
+    cursor: pointer;
+}
+
+
+.totalDe-fichas {
+    background-color: var(--cor-fundo);
+    padding: 0;
+    text-align: center;
+
+    min-height: 0;
+
+    min-width: 25px;
+    padding-inline: 5px;
+    border-radius: var(--raio-grande);
+}
+
+.fichas-colecoes {
+    min-width: 0;
+    border-top: 1px solid var(--cor-borda-hover);
+}
+
+.lista-colecoes {
+    max-height: 190px;
+    padding: 0;
+    border-top: 0;
+}
+
+.lista-colecoes button {
+    width: 100%;
+    gap: 6px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--raio-pequeno);
+    background-color: transparent;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.lista-colecoes button .totalDe-fichas {
+    flex-shrink: 0;
+}
+
+.lista-colecoes button:hover,
+.lista-colecoes button.opselected {
+    background-color: var(--cor-fundo);
+}
+.colecoes-vazias {
+    padding: 0 0 6px;
+    font-size: 0.9rem;
+}
+
+.fichas-coleções {
+    align-items: center;
+    padding: 10px 0;
+
+    display: flex;
+    justify-content: space-between;
+}
+
+.fichas-coleções button{
+    height: 25px;
+    width: 25px;
+
+    padding: 0;
+    margin: 0;
+
+    font-size: 12px;
+
+    background-color: var(--cor-fundo);
+
+    &:hover {
+        background-color: var(--cor-borda-hover);
+    }
+}
+
+.opselected {
+    background-color: var(--cor-fundo);
+    border-radius: var(--raio-pequeno);
+    font-weight: 700;
+
+    .totalDe-fichas {
+        background-color: var(--cor-borda-hover);
+        color: var(--cor-fundo-secundario);
+    }
+}
+
+.btn-new-ficha {
+    display: flex;
+    justify-content: center;
+
+    font-size: 18px;
+}
+
+/* ------------------ ficha-conteudos ----------- */
+
+.ficha-conteudos {
+    margin-left: 20px;
+    
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+}
+
+.card-ficha {
+    background-color: var(--cor-fundo-secundario);
+    border: 1px solid var(--cor-borda);
+    border-radius: 20px;
+
+    min-height: 200px;
+    padding: 15px;
+
+    min-width: 0;
+
+    display: flex;
+    gap: 20px;
+
+    position: relative;
+}
+
+.picture-card-ficha {
+    flex-shrink: 0;
+
+    width: 180px;
+    height: 170px;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.picture-in-card {
+    width: 152px;
+    height: 140px;
+
+    border-radius: var(--raio-medio);
+    object-fit: cover;
+}
+
+.back-card-ficha {
+    z-index: -1;
+
+    top: 0;
+    left: 0;
+
+    border-radius: 20px;
+}
+
+.img-back {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+}
+
+.resumo-info {
+    flex: 1;
+
+    padding: 10px 5px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    min-height: 0;
+    min-width: 0;
+}
+
+.ficha-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    width: 150px;
+    min-height: 0;
+    min-width: 0;
+
+    padding: 20px;
+    border-left: 1px solid var(--cor-borda-hover) ;
+
+    flex-shrink: 0;
+}
+
+.sobre-p {
+    border-top: 1px solid var(--cor-borda-hover);
+    padding-top: 20px;
+}
+
+
+/* -------------- */
+
+.todas-fichas {
+    padding-bottom: 10px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.fichas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+    gap: 10px;
+}
+
+.card-ficha-mini {
+    min-width: 0;
+    text-align: center;
+
+    background-color: var(--cor-fundo-secundario);
+    border-radius: var(--raio-grande);
+    border: 1px solid var(--cor-borda);
+
+    display: flex;
+    flex-direction: column;
+}
+
+.title-destaque {
+    height: 30px;
+    align-items: center;
+}
+
+.hidden-destaque {
+    padding: 0px 5px;
+
+    font-size: 14px;
+}
+
+
+.card-ficha-mini .picture-card-ficha {
+    width: min(100%, 180px);
+    height: auto;
+    aspect-ratio: 18 / 17;
+    align-self: center;
+}
+
+.card-ficha-mini .picture-in-card {
+    width: 84%;
+    height: 82%;
+}
+
+.card-ficha-mini > .rolagem,
+.resumo-info {
+    overflow-wrap: anywhere;
+}
+
+.card-ficha-mini > .rolagem {
+    padding: 0 8px 8px;
+}
+
+.card-ficha-mini .ficha-edit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 320px;
+    align-self: center;
+    margin-top: auto;
+    padding: 8px;
+    border-left: 0;
+    border-top: 1px solid var(--cor-borda-hover);
+}
+
+.ficha-edit button {
+    max-width: 100%;
+    padding-inline: 8px;
+    overflow-wrap: anywhere;
+}
+
+.card-ficha-mini .ficha-edit button {
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 0.85rem;
+}
+
+.resumo-info > .gap-20 {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+@media screen and (max-width: 1065px) {
+    .card-ficha {
+        flex-wrap: wrap;
+        height: auto;
+        gap: 15px;
+    }
+
+    .card-ficha .ficha-edit {
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: 100%;
+        padding: 10px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--cor-borda-hover);
+    }
+}
+
+@media screen and (max-width: 760px) {
+    .fichas-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fichas-banner {
+        height: auto;
+        min-height: 150px;
+    }
+
+    .fichas-message {
+        height: auto;
+        margin-left: 0;
+        padding: 16px;
+    }
+
+    .h1-fichas {
+        font-size: 2em;
+    }
+
+    .fichas-banner + .m-limite {
+        flex-direction: column;
+        padding: 0 12px;
+    }
+
+    .ficha-card-lateral {
+        width: 100%;
+        min-height: 0;
+        margin-bottom: 10px;
+    }
+
+    .list-ficha-card-lateral {
+        min-height: 44px;
+        align-items: center;
+    }
+
+    .fichas-coleções button,
+    .hidden-destaque {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .btn-new-ficha button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .ficha-conteudos {
+        margin-left: 0;
+    }
+
+    .title-destaque {
+        height: auto;
+        justify-content: space-between;
+    }
+
+    .card-ficha {
+        flex-direction: column;
+    }
+
+    .card-ficha > .picture-card-ficha {
+        align-self: center;
+    }
+
+    .resumo-info {
+        padding: 0;
+    }
+
+    .resumo-info > .gap-20 {
+        gap: 6px;
+    }
+
+    .ficha-edit button {
+        min-height: 44px;
+    }
+
+    .card-ficha .ficha-edit button {
+        flex: 1 1 auto;
+    }
+}
+
+/* ------------------ diálogos ----------- */
+
+.ficha-dialogo {
+    width: min(440px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 20px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+
+    background-color: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+}
+
+.ficha-dialogo::backdrop {
+    background-color: rgb(20 12 28 / 65%);
+}
+
+.ficha-dialogo-form,
+.ficha-dialogo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ficha-dialogo-form {
+    gap: 16px;
+}
+
+.ficha-dialogo-campo input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: inherit;
+    color: inherit;
+    background-color: var(--cor-fundo);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pequeno);
+}
+
+.ficha-dialogo-acoes {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ficha-dialogo-acoes button {
+    min-height: 44px;
+    margin: 0;
+}
+
+.ficha-dialogo-cancelar:not(:disabled) {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto-secundario);
+    border-color: var(--cor-borda);
+}
+
+.ficha-dialogo-excluir:not(:disabled) {
+    background-color: var(--cor-erro);
+    color: #281617;
+}
+
+.ficha-dialogo-erro {
+    padding-left: 10px;
+    border-left: 2px solid var(--cor-erro);
+}
+
+.ficha-dialogo :focus-visible,
+.fichas-colecoes button:focus-visible {
+    outline: 2px solid var(--cor-borda);
+    outline-offset: 2px;
+}
