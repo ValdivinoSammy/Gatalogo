@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discord · Gatálogo</title>
+  <style>body{background:#241b32;color:#f5eaff;display:grid;place-items:center;min-height:95vh;font:1rem/1.6 Georgia,serif;text-align:center}</style>
+</head>
+<body>
+  <p>Volte à janela do Gatálogo para conferir a conexão.</p>
+  <script>
+    const dados = new URLSearchParams(location.search);
+    history.replaceState(null, "", location.pathname);
+    const state = dados.get("state");
+    if (state && /^[a-f0-9-]{36}$/.test(state)) {
+      const canal = new BroadcastChannel("gatalogo-discord-" + state);
+      canal.postMessage({ state, code: dados.get("code"), iss: dados.get("iss") });
+      canal.close();
+      setTimeout(() => window.close(), 300);
+    }
+  </script>
+</body>
+</html>
