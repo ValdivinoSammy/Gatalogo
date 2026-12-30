@@ -1,0 +1,112 @@
+.ms-biblioteca, .ms-editor { color: var(--cor-texto-secundario); }
+.ms-biblioteca :is(h1,h2,h3,p), .ms-editor :is(h2,h3,p) { margin: 0; overflow-wrap: anywhere; }
+.ms-capa {
+    background: linear-gradient(90deg,var(--cor-fundo-secundario) 30%,transparent 90%),
+        url("/fundos/campanha-mapa.webp") center 48% / cover;
+    border-bottom: 1px solid var(--cor-borda-hover);
+    padding: 36px max(5%, (100% - 1080px) / 2);
+}
+[data-tema="escuro"] .ms-capa { background-color: #76528c; background-blend-mode: normal,multiply; }
+.ms-capa p { margin: 10px 0 18px; max-width: min(400px,65%); }
+.ms-biblioteca section { width: min(1080px,92%); margin: 26px auto; display: grid; gap: 14px; }
+.ms-item, .ms-comandos, .ms-linha, .ms-sugestoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ms-comandos { align-items: end; margin-bottom: 16px; }
+.ms-item > div, .ms-comandos > label { flex: 1 1 240px; min-width: 0; }
+.ms-item, .ms-registro, .ms-editor .ms-aviso {
+    background: var(--cor-fundo-secundario);
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 14px;
+    padding: 16px;
+}
+.ms-editor .ms-aviso { margin-bottom: 12px; }
+.ms-biblioteca button, .ms-editor button { min-height: 38px; font-weight: 700; }
+.ms-editor .ms-secundario, .ms-biblioteca .ms-secundario, .ms-editor .ms-remover {
+    border: 1px solid var(--cor-borda-hover);
+    background: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+}
+.ms-secundario:hover, .ms-editor .ms-remover:hover { border-color: var(--cor-borda); }
+.ms-editor .ms-remover { padding: 0; width: 38px; flex-shrink: 0; border-radius: 50%; }
+.ms-editor h2 { font-size: 1.14rem; }
+.ms-editor h3 { font-size: 1rem; }
+.ms-editor label:not(.ms-marca) { display: grid; min-width: 0; gap: 5px; }
+.ms-editor label, .ms-editor .ms-lateral p { font: 500 .92rem/1.45 'Lora', serif; }
+.ms-editor :is(.ms-comandos,.ms-linha,.ms-respostas,.ms-identidade,.base-titulo,.base-recurso) :is(input,textarea,select):not([type=checkbox]) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px;
+    color: inherit;
+    background: var(--cor-fundo-secundario);
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 9px;
+    min-height: 40px;
+}
+.ms-editor .ms-lateral {
+    display: grid;
+    flex: 0 0 270px;
+    gap: 14px;
+    min-width: 0;
+    padding-right: 18px;
+    border-right: 1px solid var(--cor-borda-hover);
+}
+.ms-lateral h3 { margin-top: 8px; }
+.ms-editor .ficha-abas { display: flex; flex-wrap: wrap; gap: 4px; }
+.ms-editor .ficha-abas button { flex: 1 1 102px; overflow-wrap: anywhere; }
+.ms-campos, .ms-extras, .ms-respostas, .ms-registro, .ms-identidade {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0,1fr);
+}
+.ms-extras { border-top: 1px solid var(--cor-borda-hover); padding-top: 18px; }
+.ms-sugestoes { gap: 6px; }
+.ms-sugestoes button { padding: 4px 9px; border-radius: 20px; }
+.ms-linha input { flex: 1 1 140px; }
+.ms-linha select { flex: 1 1 112px; }
+.ms-lateral .ms-linha input { flex-basis: 100%; }
+.ms-editor .ms-marca { display: flex; align-items: center; gap: 8px; }
+.ms-marca input { accent-color: var(--cor-texto); width: 18px; height: 18px; flex-shrink: 0; }
+.ms-editor .base-recurso input[type=color] { width: 50px; height: 40px; cursor: pointer; padding: 3px; }
+.ms-editor .ms-foto { justify-items: center; cursor: pointer; position: relative; }
+.ms-foto img { width: 116px; height: 116px; object-fit: cover; border-radius: 50%; }
+.ms-editor .ms-foto input { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ms-foto:focus-within { outline: 2px solid var(--cor-borda); }
+.ms-editor .ms-comandos input, .ms-editor .ms-respostas input:not([type=checkbox]), .ms-editor .ms-identidade textarea { width: 100%; }
+.ms-editor .ms-comandos p { flex: 1 1 260px; }
+.ms-editor .ms-lateral p { color: var(--cor-texto-secundario); }
+.ms-editor .ms-linha > input, .ms-editor .ms-linha > select { min-width: 0; }
+.ms-editor .ms-campos, .ms-editor .ms-respostas { overflow-wrap: anywhere; }
+.ms-editor .ms-respostas textarea { width: 100%; }
+.ms-editor .ms-foto img { border: 2px solid var(--cor-borda-hover); }
+.ms-editor .base-recurso .barra-valores b { overflow-wrap: anywhere; min-width: 0; }
+.ms-editor .maestria-linha input:first-child { flex: 1; }
+.ms-editor .base-atributos input.base-nome { padding: 14px 8px; }
+.ms-editor textarea { resize: vertical; }
+.ms-editor .base-titulo label { font-weight: 600; }
+@media (max-width: 880px) {
+    .ms-editor .ms-lateral { width: 100%; flex: auto; border-right: none; padding: 0 0 16px; border-bottom: 1px solid var(--cor-borda-hover); }
+    .ms-editor .ms-lateral .ms-linha input { flex-basis: 150px; }
+    .ms-editor .ficha-base { width: 100%; }
+    .ms-editor button, .ms-biblioteca button { min-height: 42px; }
+    .ms-editor input, .ms-editor select, .ms-editor textarea { font-size: 16px; }
+}
+@media (max-width: 570px) {
+    .ms-capa { background-position: 62% center; }
+    .ms-capa h1 { font-size: 1.5rem; }
+    .ms-capa p { max-width: 74%; }
+    .ms-editor .editor-topo { gap: 10px; }
+    .ms-editor .editor-topo h1 { font-size: 1.07rem; }
+    .ms-comandos > label, .ms-comandos > p { flex: 1 1 100%; }
+    .ms-comandos > button { flex: 1 1 120px; padding-inline: 4px; }
+    .ms-editor .ms-linha input { flex-basis: 100%; }
+    .ms-editor .ms-linha select { flex: 1; }
+    .ms-editor .base-recurso label { max-width: 100%; }
+    .ms-editor .ms-lateral .ms-linha input { flex-basis: 100%; }
+}
+
+.ms-editor .ms-permissao { margin-bottom: 16px; }

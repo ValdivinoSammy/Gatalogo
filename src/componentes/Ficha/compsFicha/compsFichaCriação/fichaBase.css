@@ -1,0 +1,161 @@
+.editor-ficha .ficha-base { min-width: 0; }
+.ficha-base .base-secao {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0,1fr);
+    align-content: start;
+    flex: 1;
+}
+.base-titulo, .base-opcoes, .base-opcoes label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+.base-titulo {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--cor-borda-hover);
+    padding-bottom: 12px;
+}
+.base-titulo h2 {
+    font-size: 1.18rem;
+    margin: 0;
+    padding-left: 10px;
+    border-left: 3px solid var(--cor-borda);
+}
+.base-titulo button, .base-opcoes button {
+    min-height: 38px;
+    font-weight: bold;
+}
+.base-opcoes label, .base-titulo span {
+    font: 500 .9rem 'Lora', serif;
+    gap: 6px;
+}
+.base-opcoes input:not([type=checkbox]), .base-opcoes select {
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 9px;
+    padding: 7px 8px;
+    min-height: 38px;
+    background: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+}
+.base-opcoes input[type=number] { width: 86px; }
+.base-opcoes input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--cor-texto); }
+.base-atributos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%, 140px),1fr));
+    gap: 12px;
+}
+.base-atributos > div, .base-recurso {
+    border-radius: 14px;
+    border: 1px solid var(--cor-borda-hover);
+    overflow: hidden;
+}
+.base-atributos input, .base-atributos strong {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+    padding: 12px 5px;
+    border: none;
+    border-radius: 0;
+    font: 600 .92rem 'Lora', serif;
+    background: var(--cor-fundo);
+    color: var(--cor-texto-secundario);
+    overflow-wrap: anywhere;
+}
+.base-atributos input[type=number] {
+    font: bold 1.55rem 'Libre Baskerville', serif;
+    background: transparent;
+    padding: 18px 6px;
+    appearance: textfield;
+}
+.base-atributos input::-webkit-inner-spin-button { appearance: none; }
+.base-recurso { padding: 18px; }
+.base-recurso .base-opcoes { margin-top: 18px; gap: 16px; }
+.base-erro { margin: 0; color: var(--cor-erro); }
+@media (max-width: 880px) {
+    .ficha-base .base-secao { flex: none; }
+    .base-opcoes input:not([type=checkbox]), .base-opcoes select, .base-atributos .base-nome { font-size: 16px; }
+}
+@media (max-width: 570px) {
+    .ficha-base .ficha-abas { display: grid; grid-template-columns: 1fr 1fr; }
+    .base-atributos { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .base-titulo .base-opcoes { gap: 6px; }
+    .base-titulo .base-opcoes label { flex-direction: column; align-items: start; }
+    .base-opcoes select { min-width: 76px; }
+    .base-recurso .base-opcoes label { flex-direction: column; align-items: start; }
+    .base-recurso { padding: 12px; }
+    .base-titulo button { min-height: 42px; }
+}
+
+.ficha-base .descricao-personagem {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+.editor-ficha .descricao-personagem textarea {
+    width: 100%;
+    min-height: clamp(300px, 45dvh, 600px);
+    flex: 1;
+    padding: 16px;
+    color: var(--cor-texto-secundario);
+    background: var(--cor-fundo-secundario);
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 12px;
+    font: 1rem/1.65 'Lora', serif;
+    resize: vertical;
+}
+.descricao-personagem textarea::placeholder { color: var(--cor-texto); }
+@media (max-width: 570px) {
+    .editor-ficha:not(.ms-editor) .ficha-abas button:last-child { grid-column: 1 / -1; }
+}
+
+.ficha-base:has(.resumo-jogador) .ficha-abas { scroll-margin-top: 82px; }
+.ficha-base:has(.resumo-jogador) .base-secao { flex: none; }
+.resumo-jogador {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.resumo-jogador .bbp { min-width: 0; }
+.resumo-titulo, .resumo-lista dl > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.resumo-titulo { margin-bottom: 10px; }
+.resumo-jogador select {
+    width: 100%;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    color: inherit;
+    background: var(--cor-fundo);
+    border-radius: 9px;
+}
+.resumo-lista {
+    max-height: 240px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    scrollbar-width: none;
+}
+.resumo-lista::-webkit-scrollbar { display: none; }
+.resumo-lista dl, .resumo-lista dd { margin: 0; }
+.resumo-lista dl > div, .resumo-lista .barra-recurso {
+    border-top: 1px solid var(--cor-borda-hover);
+    padding: 9px 2px;
+    font-size: .9rem;
+}
+.resumo-lista dd { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.resumo-lista .resumo-bonus dd {
+    min-width: 46px;
+    padding: 3px 9px;
+    border-radius: 18px;
+    background: var(--cor-fundo);
+    text-align: center;
+}
+@media (max-width: 620px), (min-width: 881px) and (max-width: 960px) {
+    .resumo-jogador { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}

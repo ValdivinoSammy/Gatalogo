@@ -1,3 +1,4 @@
+.welcome-message .rolagem { flex: none; overflow: visible; font-size: .94rem; }
 .box {
    min-height: 0;
    min-width: 0;
@@ -6,7 +7,7 @@
 
 .welcome-banner {
     width: 100%;
-    height: 200px;
+    min-height: 200px;
     
     background-image: url("/fundos/backgroundGato.png");
     background-size: cover;
@@ -16,7 +17,8 @@
 .welcome-message {
     width: 100%;
     max-width: 300px;
-    height: 100%;
+    min-height: 200px;
+    justify-content: center;
 
     margin-left: 80px;
     padding: 10px 0px;
@@ -50,8 +52,8 @@
 }
 
 .p-fs {
-    font-size: 15px;
-    line-height: 16px;
+    font-size: .9rem;
+    line-height: 1.4;
 
     min-height: 0;   
 
@@ -97,9 +99,13 @@
 }
 
 .cards-conteudo {
-    height: 220px;
-    width: 33%;
-    min-width: 300px;
+    display: flex;
+    min-height: 208px;
+    width: 33.333%;
+    min-width: 0;
+    isolation: isolate;
+    position: relative;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 
     padding: 20px;
 
@@ -111,8 +117,8 @@
 }
 
 .card-infos {
-    width: 210px;
-    height: 100%;
+    width: min(192px, 65%);
+    min-height: 168px;
 
     min-width: 0;
     min-height: 0;
@@ -123,7 +129,7 @@
 }
 
 .name-conteudo {
-    height: 55px;
+    min-height: 45px;
     display: flex;
     gap: 15px;
 
@@ -136,7 +142,7 @@
 
 .btn-conteudo {
     flex-shrink: 0;
-    height: 30px;
+    min-height: 32px;
 }
 
 .icon-conteudo {
@@ -203,7 +209,7 @@ footer {
 
 .footer-center {
     width: 100%;
-    height: 70px;
+    height: 54px;
     max-width: 500px;
     min-height: 0;
     min-width: 0;
@@ -225,7 +231,7 @@ footer {
     align-items: center;
     gap: 15px;
 
-    padding: 10px 25px;
+    padding: 8px 15px;
 
     border: 2px solid var(--cor-borda-hover);
     border-radius: var(--raio-grande);
@@ -241,7 +247,7 @@ footer {
 }
 
 .icons-footer {
-    height: 30px;
+    height: 21px;
     aspect-ratio: 1;
 
 }
@@ -259,7 +265,8 @@ footer {
     }
 
     .ca-btn {
-        position:inherit;
+        right: auto;
+        position: static;
     }
 
 }
@@ -283,4 +290,33 @@ footer {
     .sobre-apoiadores {
         padding: 0 10px;
     }
+}
+.cards-conteudo::before {
+    position: absolute;
+    content: "";
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(92deg, #fff 4%, #fffffff5 min(58%, 194px), #ffffff00 80%);
+}
+:root[data-tema="escuro"] .cards-conteudo::before {
+    background: linear-gradient(92deg, #241933 5%, #251936fa min(58%, 194px), #24133314 88%);
+}
+.cards-conteudo .sobre-conteudo { overflow: visible; }
+.cards-conteudo .edit-btn { min-height: 32px; font-weight: 700; }
+.cards-conteudo .edit-btn::after { content: ""; position: absolute; inset: 0; border-radius: var(--raio-grande); }
+.cards-conteudo:focus-within { outline: 2px solid var(--cor-borda); }
+@media (hover: hover) {
+    .cards-conteudo:hover { border-color: var(--cor-borda); box-shadow: var(--sombra-forte); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cards-conteudo:hover { transform: translateY(-4px); }
+}
+@media (max-width: 570px) {
+    .box .m-limite { padding-inline: 12px; }
+    .cards-conteudo { padding: 16px; }
+    .card-infos { width: 69%; }
+    .welcome-message { max-width: min(300px, calc(100% - 36px)); }
+    .footer-center { flex-direction: row; gap: 6px; max-width: 94%; }
+    .card-footer { flex-direction: column; gap: 6px; padding: 10px 4px; font-size: .82rem; }
 }

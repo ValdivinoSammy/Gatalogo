@@ -1,3 +1,4 @@
+import { abrirPeloBotao } from "../movimento.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { obterCliente } from "../../services/auth.js";
 import { mensagemBanco, resultado } from "../../services/banco.js";
@@ -68,7 +69,7 @@ export default function Sino({ usuarioId }) {
     <>
       <button className="sino-abrir" aria-haspopup="dialog"
         aria-label={"Notificações" + (total ? ", " + total + " pendentes" : "")}
-        onClick={() => { setAviso(""); atualizar(); janela.current.showModal(); }}>
+        onClick={e => { setAviso(""); atualizar(); abrirPeloBotao(janela.current, e.currentTarget); }}>
         <img className="img-sino" alt="" src={import.meta.env.BASE_URL + "sim/sino.png"} />
         {total > 0 && <span>{total > 99 ? "99+" : total}</span>}
       </button>

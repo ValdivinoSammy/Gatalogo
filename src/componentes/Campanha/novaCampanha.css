@@ -1,0 +1,43 @@
+.nc-form {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.nc-form section, .nc-form label, .nc-form section > div:not([hidden]) {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.nc-form label { gap: 7px; font-weight: 600; }
+.nc-form :is(input,textarea,select) {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  padding: 10px;
+  border: var(--linha);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-secundario);
+}
+.nc-form p, .cp-apresentacao p { font-size: .94rem; line-height: 1.55; white-space: pre-wrap; }
+.nc-resumo, .nc-escolha {
+  border-radius: 12px;
+  border: var(--linha);
+  padding: 15px;
+  background: color-mix(in srgb,var(--cor-borda-hover) 14%,transparent);
+}
+.nc-escolha { display: flex; gap: 6px; min-width: 0; margin: 0; padding: 7px; }
+.nc-escolha legend { font-weight: 700; padding-inline: 5px; }
+.nc-escolha button { flex: 1; padding-inline: 6px; }
+.nc-escolha button[aria-pressed=false] { background: transparent; color: inherit; }
+.cp-apresentacao { grid-column: 1 / -1; }
+.cp-apresentacao summary { font-weight: 700; cursor: pointer; }
+.cp-apresentacao p { margin-top: 12px; }
+.cp-apresentacao h3 { margin-top: 16px; }
+@media(max-width: 760px) {
+  .nc-form { grid-template-columns: minmax(0, 1fr); }
+  .nc-escolha { flex-wrap: wrap; }
+  .nc-escolha button { font-size: .9rem; }
+}

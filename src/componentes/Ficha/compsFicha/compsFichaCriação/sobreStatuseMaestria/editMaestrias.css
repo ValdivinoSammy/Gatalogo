@@ -1,9 +1,52 @@
-.ajust {
-    padding: var(--padding-TB-pequeno);
-}
-
-.masterView-ajust {
+.lista-maestrias { display: grid; gap: 10px; min-width: 0; }
+.maestrias-filtro, .maestria-linha, .maestrias-filtro > div {
     display: flex;
-    justify-content: center;
+    gap: 8px;
     align-items: center;
+    min-width: 0;
+}
+.maestrias-filtro { flex-wrap: wrap; margin-bottom: 6px; }
+.maestrias-filtro > div {
+    background: var(--cor-fundo);
+    border-radius: 24px;
+    padding: 3px;
+    gap: 3px;
+}
+.lista-maestrias .maestrias-filtro button {
+    border-radius: 24px;
+    padding: 6px 14px;
+    font: 600 .88rem 'Lora', serif;
+    background: transparent;
+    color: var(--cor-texto-secundario);
+    min-height: 34px;
+}
+.lista-maestrias .maestrias-filtro button[aria-pressed=true] {
+    background: var(--cor-texto);
+    color: var(--cor-principal-hover);
+}
+.lista-maestrias input, .cp .lista-maestrias input:not([type=checkbox]) {
+    min-width: 0;
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 20px;
+    padding: 8px 14px;
+    min-height: 40px;
+    background: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+    font: inherit;
+}
+.maestrias-filtro input { flex: 1 1 180px; }
+.maestria-linha > :first-child { flex: 1; overflow-wrap: anywhere; }
+.maestria-linha input[type=number], .maestria-linha strong {
+    width: 82px;
+    background: var(--cor-fundo);
+    text-align: center;
+    border-radius: 24px;
+    padding: 8px;
+}
+.maestria-linha button { border-radius: 50%; width: 36px; height: 36px; padding: 0; }
+@media (max-width: 570px) {
+    .maestrias-filtro > div { flex: 1 1 100%; }
+    .maestrias-filtro button { flex: 1; }
+    .maestria-linha input[type=number] { width: 64px; }
+    .lista-maestrias input { font-size: 16px; }
 }

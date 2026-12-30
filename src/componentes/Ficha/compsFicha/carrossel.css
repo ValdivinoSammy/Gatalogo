@@ -1,0 +1,43 @@
+.galeria-fichas {
+  container-type: inline-size;
+  min-width: 0;
+  width: min(100%, 950px);
+  margin-inline: auto;
+}
+.trilho-fichas {
+  --cartao: min(320px, max(74cqw, 218px), 100cqw);
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-block: 14px;
+  gap: 2px;
+}
+.trilho-fichas::-webkit-scrollbar { display:none; }
+.pagina-ficha {
+  display: grid;
+  flex: 0 0 var(--cartao);
+  min-width: 0;
+  scroll-snap-align: center;
+}
+.pagina-ficha:first-child { margin-left: calc((100cqw - var(--cartao)) / 2); }
+.pagina-ficha:last-child { margin-right: calc((100cqw - var(--cartao)) / 2); }
+.pagina-ficha[data-ativa=false] { cursor: pointer; }
+.pagina-ficha[data-ativa=false] .card-ficha-mini { transform: scale(.91); opacity: .63; }
+.pagina-ficha[data-ativa=true] .card-ficha-mini { box-shadow: 0 5px 14px #36194d26; }
+.pagina-ficha .card-ficha-mini { padding-top: 10px; }
+.pagina-ficha .card-ficha-mini .ficha-edit { box-sizing: border-box; }
+.galeria-controles, .galeria-pontos { display: flex; align-items: center; justify-content: center; }
+.galeria-controles { gap: 14px; text-align: center; font-size: .85rem; }
+.galeria-controles > button { display:grid; place-items:center; width:40px; height:40px; padding:0; border-radius:50%; }
+.galeria-controles > button:last-child svg { transform: rotate(180deg); }
+.galeria-controles > button:disabled { opacity:.38; cursor:default; }
+.galeria-pontos button { display:grid; place-items:center; background:transparent; padding:0; width:24px; height:24px; }
+.galeria-pontos button::after { content:""; width:7px; height:7px; background:var(--cor-borda-hover); border-radius:20px; }
+.galeria-pontos [aria-current=true]::after { width:20px; background:var(--cor-texto); }
+@media (prefers-reduced-motion:no-preference) {
+  .trilho-fichas { scroll-behavior:smooth; }
+  .pagina-ficha .card-ficha-mini { transition: transform .26s ease, opacity .26s, box-shadow .26s; }
+  .galeria-pontos button::after { transition: width .22s; }
+}

@@ -43,28 +43,6 @@
 
 /* parte de crianção da ficha */
 
-.ficha-card-create {
-    width: 99vw;
-    min-height: 0;
-    flex: 1;
-
-    margin: 10px auto;
-    padding: var(--padding-grande);
-
-    background-color: var(--cor-fundo);
-    border: 2px solid var(--cor-borda);
-    border-radius: var(--raio-grande);
-
-    display: flex;
-    gap: 20px;
-    /* 
-    overflow-y: auto;
-
-    &::-webkit-scrollbar {
-        display: none;
-    } */
-}
-
 .sessao-conteudo {
     display: flex;
     flex-direction: column;
@@ -233,7 +211,7 @@
     }
 }
 
-.sobre-personagem p {
+.sobre-personagem span {
     margin-bottom: 0;
 }
 
@@ -297,33 +275,6 @@
 
     flex-shrink: 0;
 }
-
-.options {
-    list-style: none;
-    padding: 0;
-    margin: 16px 0px 0px 5px;
-
-    display: flex;
-    gap: 20px;
-
-
-}
-
-.options li {
-    padding: 2px 16px;
-    font-size: 15px;
-    font-weight: 700;
-
-    border-radius: var(--raio-medio);
-
-    cursor: pointer;
-}
-
-.selecionado {
-    color: var(--cor-texto-secundario);
-    background-color: var(--cor-texto-suave);
-}
-
 
 /* parte de das maestrias e status bla bla */
 
@@ -549,7 +500,7 @@
         overflow: visible;
     }
 
-    .picture-area, .sobre-personagem:last-child {
+    .picture-area {
         grid-column: 1 / -1;
     }
 
@@ -573,8 +524,180 @@
     .save-ficha button { width: 100%; min-height: 44px; }
 }
 
-.ficha-card-create + .back-to-before {
-    position: fixed;
-    bottom: 5px;
-    left: 5px;
+.editor-ficha {
+    width: min(1220px, 96%);
+    margin: 18px auto 32px;
+    color: var(--cor-texto-secundario);
+}
+.editor-topo, .editor-voltar, .ficha-abas, .editor-ficha .check-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.editor-topo { gap: 18px; margin-bottom: 16px; }
+.editor-topo h1 { margin: 0; font-size: 1.45rem; }
+.editor-topo::after { content: ""; flex: 1; border-top: 1px solid var(--cor-borda-hover); }
+.editor-voltar {
+    border-radius: 24px;
+    border: 1px solid var(--cor-borda-hover);
+    color: var(--cor-texto-secundario);
+    background: var(--cor-fundo-secundario);
+    font-weight: 700;
+    padding: 6px 15px;
+}
+.editor-voltar:hover { background: var(--cor-fundo); border-color: var(--cor-borda); }
+.ficha-card-create {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 20px;
+    background: var(--cor-fundo-secundario);
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 18px;
+    box-shadow: var(--sombra);
+}
+.editor-ficha .div-picture-infos { width: 210px; }
+.editor-ficha .picture-area { height: auto; aspect-ratio: 1; }
+.editor-ficha .img-picture-caracter {
+    display: block;
+    object-fit: cover;
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 14px;
+}
+.editor-ficha .input-picture-caracter {
+    display: grid;
+    place-items: center;
+    top: auto;
+    right: 9px;
+    bottom: 9px;
+    height: 36px;
+    width: 36px;
+    border: 2px solid var(--cor-fundo-secundario);
+    border-radius: 50%;
+}
+.editor-ficha .sobre-personagem span { font-size: .86rem; font-weight: 600; }
+.editor-ficha .s-p-infos, .editor-ficha .line-lista > input, .editor-ficha .bonus {
+    padding: 7px 10px;
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 9px;
+    min-height: 36px;
+    background: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+}
+.editor-ficha textarea { resize: vertical; min-height: 68px; }
+.editor-ficha :is(input,textarea,button):focus-visible { outline: 2px solid var(--cor-borda); outline-offset: -2px; }
+.editor-ficha .ficha-geral { align-self: stretch; gap: 18px; }
+.editor-ficha .sessao-options { height: auto; padding: 0; border: 0; }
+.ficha-abas {
+    padding: 4px;
+    gap: 4px;
+    background: var(--cor-fundo);
+    border-radius: 12px;
+}
+.ficha-abas button {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border-radius: 9px;
+    font: 600 .92rem 'Lora', serif;
+    padding: 8px 2px;
+    color: var(--cor-texto-secundario);
+}
+.ficha-abas button:hover { border-color: var(--cor-borda); }
+.ficha-abas button[aria-pressed=true] {
+    background: var(--cor-texto);
+    color: var(--cor-principal-hover);
+    border-color: transparent;
+}
+.editor-ficha .borda-left { align-items: center; border-left-width: 3px; }
+.editor-ficha .sub-t { font-size: 1.12rem; }
+.editor-ficha .sessao-conteudo { gap: 10px; }
+.editor-ficha .atributos-box {
+    height: auto;
+    gap: 10px;
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 0;
+}
+.editor-ficha .card-atributo { min-height: 110px; }
+.editor-ficha .card-atributo-superior:not(.card-img-inv) {
+    flex: 1 0 auto;
+    min-height: 50px;
+}
+.editor-ficha .masterView-ajust { min-height: 50px; }
+.editor-ficha .atributos-box:has(.card-img-inv) { height: 162px; flex-wrap: nowrap; overflow-x: auto; }
+.editor-ficha .card-atributo {
+    flex: 1 0 110px;
+    min-width: 0;
+    max-width: 210px;
+    border-color: var(--cor-borda-hover);
+    overflow: hidden;
+}
+.editor-ficha .card-atributo-superior:not(.card-img-inv) {
+    font: 600 .9rem 'Lora', serif;
+    background: var(--cor-fundo);
+    padding: 0 5px;
+    overflow-wrap: anywhere;
+}
+.editor-ficha .atributos { background: var(--cor-fundo-secundario); font-size: 1.55rem; }
+.editor-ficha .sessao-status-maestrias { flex: 1 0 auto; max-height: none; }
+.editor-ficha .bbp { padding: 14px; border-radius: 16px; }
+.editor-ficha .sessao-status-maestrias .rolagem { max-height: 248px; }
+.editor-ficha .line-statu { padding: 9px 2px; font-size: .9rem; }
+.editor-ficha .line-statu .icone-acao { margin-right: 5px; }
+.editor-ficha .btn-mais-maestria {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+.editor-ficha .maestrias { gap: 10px; }
+.editor-ficha .maestrias-lista { padding: 4px 0; }
+.editor-ficha .line-lista { gap: 6px; }
+.editor-ficha .line-lista > input { text-align: left; border-radius: 18px; padding-inline: 14px; }
+.editor-ficha .bonus { border-radius: 18px; background: var(--cor-fundo); }
+.editor-ficha .bonus input { background: transparent; }
+.maestria-vazia {
+    display: grid;
+    place-items: center;
+    min-height: 102px;
+    margin: 4px 0;
+    padding: 18px;
+    text-align: center;
+    font-size: .9rem;
+    border-radius: 14px;
+    border: 1px dashed var(--cor-borda-hover);
+}
+.editor-ficha .save-ficha { border-top: 1px solid var(--cor-borda-hover); padding-top: 14px; gap: 18px; }
+.editor-ficha .save-ficha button { padding: 8px 20px; font-weight: 700; }
+.editor-ficha .check-line { gap: 4px; cursor: pointer; }
+.editor-ficha .check-line input { accent-color: var(--cor-texto); }
+@media (max-width: 880px) {
+    .editor-ficha { width: calc(100% - 24px); margin-top: 12px; }
+    .editor-ficha .ficha-card-create { width: 100%; padding: 14px; }
+    .editor-ficha .div-picture-infos { width: 100%; }
+    .editor-ficha .picture-area { width: 136px; }
+    .editor-ficha .sessao-status-maestrias { flex: none; }
+    .editor-ficha .btn-mais-maestria { width: 38px; height: 38px; }
+    .editor-ficha :is(.s-p-infos,.input-maestria) { font-size: 16px; }
+    .editor-ficha .editor-voltar { min-height: 42px; }
+    .editor-ficha .card-atributo { flex-basis: 104px; }
+    .editor-ficha .atributos-box:not(:has(.card-img-inv)) .card-atributo {
+        min-height: 84px;
+        flex-basis: 30%;
+    }
+    .editor-ficha .card-atributo-superior:not(.card-img-inv) { min-height: 42px; font-size: .82rem; }
+    .editor-ficha .masterView-ajust { min-height: 40px; font-size: 1.35rem; }
+}
+@media (max-width: 460px) {
+    .editor-ficha .ficha-card-create { padding: 11px; }
+    .editor-ficha .bbp { padding: 10px; }
+    .ficha-abas button { font-size: .83rem; padding: 10px 0; }
+    .editor-topo h1 { font-size: 1.18rem; }
+    .editor-ficha .sobre-personagem span { font-size: .8rem; }
+    .editor-ficha .div-picture-infos { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+    .editor-ficha .sobre-personagem .s-p-infos { padding-inline: 6px; }
+    .editor-ficha .atributos-box { gap: 6px; }
+    .editor-ficha .save-ficha { gap: 10px; }
 }

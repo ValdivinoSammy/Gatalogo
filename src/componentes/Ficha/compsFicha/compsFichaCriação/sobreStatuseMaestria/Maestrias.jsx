@@ -1,32 +1,22 @@
-import { useContext } from "react";
-import { FichaContext } from "../../../../../contexts/FichaContext";
-import "./editMaestrias.css";
+import Icone from "../../../../Icone.jsx";
+import ListaMaestrias from "./MaestriasView.jsx";
 
-function Maestrias() {
-    const { alterarMaster, myMaster, numberDeMaster, setnumberDeMaster } = useContext(FichaContext);
-
+export default function Maestrias({ modelo, configurar, valores: myMaster, setValores: setmyMaster, filtro, filtrar }) {
+    function alterar(id, campo, valor) {
+        setmyMaster(lista => lista.map(m => m.id === id ? { ...m, [campo]: valor } : m));
+    }
 
     return (
-        <div className="maestrias bbp fs-0">
-            <div className="borda-left d-f gap">
-                <h2 className="sub-t f1">Maestrias</h2>
-                <button onClick={() => { if (numberDeMaster === 0) return; setnumberDeMaster(numberDeMaster - 1) }} className="fs-0 btn-mais-maestria">➖</button>
-                <button onClick={() => setnumberDeMaster(numberDeMaster + 1)} className="fs-0 btn-mais-maestria">➕</button>
+        <>
+            <div className="base-titulo">
+                <h2>Maestrias</h2>
+                {configurar && <button onClick={() => { filtrar({}); setmyMaster([...myMaster,
+                    { id: crypto.randomUUID(), nome: "", bonus: 0 }]); }}>
+                    <Icone nome="mais" /> Adicionar maestria
+                </button>}
             </div>
-            <div className="rolagem">
-                {myMaster.map(master => {
-                    return (
-                        <div key={master.id} className="maestrias-lista ajust">
-                            <div className="line-lista">
-                                <input className="no-input input-maestria f1 " type="text" maxLength={25} value={master.nome} onChange={e => alterarMaster(master.id, true, e.target.value)} />
-                                <div className="bonus input-maestria ">+<input className="no-input" type="text" inputMode="numeric" maxLength={2} value={master.bonus} onChange={e => alterarMaster(master.id, false, e.target.value)} /></div>
-                            </div>
-                        </div>
-                    )
-                })}
-            </div>
-        </div>
-    )
+            <ListaMaestrias filtro={filtro} filtrar={filtrar} itens={myMaster} alterar={alterar} modelo={modelo}
+                remover={configurar ? id => setmyMaster(lista => lista.filter(m => m.id !== id)) : undefined} />
+        </>
+    );
 }
-
-export default Maestrias

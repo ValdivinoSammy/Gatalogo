@@ -62,14 +62,34 @@
 .dados-tipos svg { width: 34px; fill: #eee4f5; stroke: var(--cor-texto); stroke-width: 1.6; stroke-linejoin: round; }
 .dados-tipos text { text-anchor: middle; fill: var(--cor-texto-secundario); stroke: none; font: bold 11px Georgia; }
 .dados-tipos button:hover svg { fill: #dac6eb; }
-.dados-linha, .dados-contador, .dados-links, .dados-acoes {
+.dados-linha, .dados-contador, .build-acoes, .dados-acoes {
     display: flex;
     gap: 8px;
     align-items: center;
 }
 .dados-linha { justify-content: space-between; flex-wrap: wrap; }
-.dados-links { gap: 16px; }
-.dados-links .cp-link { min-height: 34px; font-size: 1rem; }
+.build-acoes { margin-top: 9px; flex-wrap: wrap; }
+.cp .build-acoes button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 13px;
+    font-size: .88rem;
+    border-radius: var(--raio-medio);
+    color: var(--cor-texto-secundario);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+}
+.cp .build-acoes .build-excluir { color: var(--cor-erro, #a02c50); }
+.cp .build-acoes button:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    border-color: currentColor;
+}
+@media (pointer: coarse) {
+    .cp .build-acoes button { min-height: 44px; }
+}
 .dados-acoes > button { flex: 1; padding-inline: 4px; }
 .dados-contador button { width: 42px; padding: 0; }
 .cp .dados-corpo input[type=number] { width: 88px; text-align: center; padding-inline: 4px; }

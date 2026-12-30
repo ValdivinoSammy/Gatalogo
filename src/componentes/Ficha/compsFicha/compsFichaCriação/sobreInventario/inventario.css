@@ -1,5 +1,8 @@
-#card-item-inferior {
-    font-size: 1em;
+.editor-ficha .atributos.card-item-inferior {
+    font-size: .9rem;
+    line-height: 1.3;
+    padding: 5px;
+    overflow-wrap: anywhere;
 }
 .card-img-inv {
     position: relative;

@@ -1,3 +1,4 @@
+import { dadosDaCopia } from "./copiaFicha.js";
 import * as local from "./fichasDB.js";
 import { obterCliente } from "./auth.js";
 
@@ -29,14 +30,14 @@ export async function carregarFoto(caminho) {
   }
 }
 
-async function enviarFoto(usuarioId, imagem) {
+export async function enviarFoto(usuarioId, imagem) {
   if (!imagem) return null;
   const caminho = usuarioId + "/" + crypto.randomUUID();
   await resultado(fotos().upload(caminho, imagem, { contentType: imagem.type }));
   return caminho;
 }
 
-async function removerFoto(caminho) {
+export async function removerFoto(caminho) {
   if (!caminho) return;
   try {
     await resultado(fotos().remove([caminho]));
@@ -50,10 +51,27 @@ export async function carregarPerfil(id) {
   return { id, ...perfil, imagem: await carregarFoto(perfil?.foto) };
 }
 
-export async function salvarPerfil(perfil, nome, imagem) {
+export async function salvarPerfil(perfil, campos, imagem) {
+  const redes = [...new Set(campos.getAll("rede").map(link => link.trim()).filter(Boolean))];
+  for (const link of redes) {
+    const url = URL.canParse(link) && new URL(link);
+    if (!url || url.protocol !== "https:" || url.username || url.password) {
+      throw new Error("Use links HTTPS sem usuário ou senha nas redes sociais.");
+    }
+  }
   const foto = imagem ? await enviarFoto(perfil.id, imagem) : perfil.foto;
-  const linha = { id: perfil.id, nome: nome.trim(), foto };
-  await resultado(obterCliente().from("perfis").upsert(linha).select("id").single());
+  const linha = {
+    id: perfil.id, nome: campos.get("nome").trim(), foto, redes,
+    usuario: campos.get("usuario").replace(/^@/, "").toLowerCase(),
+    sobre: campos.get("sobre").trim(), mostrar_campanhas: campos.has("mostrar"),
+  };
+  try {
+    await resultado(obterCliente().from("perfis").upsert(linha).select("id").single());
+  } catch (erro) {
+    if (imagem && erro.code) await removerFoto(foto);
+    if (erro.code === "23505") throw new Error("Esse @ já está em uso. Escolha outro.", { cause: erro });
+    throw erro;
+  }
   if (imagem) await removerFoto(perfil.foto);
   return { ...linha, imagem: imagem || perfil.imagem };
 }
@@ -112,6 +130,40 @@ export function bancoDeFichas(dono) {
       if (!caminhosAtuais.has(item.caminhoImagem)) await removerFoto(item.caminhoImagem);
     }
     return { ...ficha, versao: linha.versao, caminhoFoto: foto };
+  }
+
+  async function copiarDaCampanha(sala, fichaId, modelo) {
+    // Reconsultar com a sessão atual evita copiar tabelas recém-ocultadas.
+    const mesa = await resultado(banco.rpc("fichas_da_sala", { sala }));
+    const origem = mesa.find(f => f.id === fichaId && f.minha && f.dados.grupos);
+    if (!origem) throw new Error("Esta ficha não está mais disponível na campanha.");
+    const dados = dadosDaCopia({ ...origem.dados, personagem: origem.dados.personagemInfos }, modelo);
+    const arquivos = [];
+    async function copiarArquivo(caminho) {
+      if (!caminho) return null;
+      const destino = dono + "/" + crypto.randomUUID();
+      await resultado(fotos().copy(caminho, destino));
+      arquivos.push(destino);
+      return destino;
+    }
+
+    let inserindo = false;
+    try {
+      const foto = await copiarArquivo(origem.foto);
+      const itens = [];
+      for (const item of dados.inventario) {
+        itens.push({ ...item, caminhoImagem: await copiarArquivo(item.caminhoImagem) });
+      }
+      dados.inventario = itens;
+      inserindo = true;
+      await resultado(tabela("fichas").insert({
+        id: crypto.randomUUID(), dono, dados, foto, atualizada_em: Date.now(),
+      }));
+    } catch (erro) {
+      // Em caso de perda de conexão após o envio, a gravação pode ter sido concluída.
+      if (!inserindo || erro.code) await Promise.all(arquivos.map(removerFoto));
+      throw erro;
+    }
   }
 
   async function excluirFicha(id) {
@@ -177,5 +229,5 @@ export function bancoDeFichas(dono) {
     return total;
   }
 
-  return { fichasPendentes, importar, listarFichas, salvarFicha, excluirFicha, listarColecoes, salvarColecao, excluirColecao, alterarVinculo };
+  return { copiarDaCampanha, fichasPendentes, importar, listarFichas, salvarFicha, excluirFicha, listarColecoes, salvarColecao, excluirColecao, alterarVinculo };
 }

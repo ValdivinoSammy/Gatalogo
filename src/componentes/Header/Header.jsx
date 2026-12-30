@@ -1,3 +1,5 @@
+import Icone from "../Icone.jsx";
+import Tema from './Tema.jsx';
 import Sino from './Sino.jsx';
 import { useContext } from 'react';
 import { MenuContext } from '../../contexts/MenuContext';
@@ -19,10 +21,13 @@ export default function Header({ usuario, foto }) {
             <div className='title-logo'><h1 onClick={()=>{ setConteudoAtual("Inicio"); setselectedAtual("Inicio")}} className='gatologo'> Gatálogo</h1></div>
             <div className='menu d-n'>
                 <Menu imagem={foto} usuario={usuario} fecharMenu={() => hiddenAndShow("hidden")} />
-                <button className='btn-menu-close' onClick={()=> hiddenAndShow("hidden")}>❌</button>
+                <button className='btn-menu-close' onClick={()=> hiddenAndShow("hidden")} aria-label="Fechar menu"><Icone nome="fechar" /></button>
             </div>
-            <Sino key={usuario?.id} usuarioId={usuario?.id} />
-            <button onClick={() =>hiddenAndShow("show")} className='btn-menu'>☰</button>
+            <div className="header-atalhos">
+                <Tema />
+                <Sino key={usuario?.id} usuarioId={usuario?.id} />
+            </div>
+            <button onClick={() =>hiddenAndShow("show")} className='btn-menu' aria-label="Abrir menu"><Icone nome="menu" /></button>
         </header>
     )
 }

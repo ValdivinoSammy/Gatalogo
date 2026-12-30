@@ -1,3 +1,6 @@
+import Carrossel from "./Carrossel.jsx";
+import Segurar from "../../Segurar.jsx";
+import Icone from "../../Icone.jsx";
 import Carregamento from "../../Carregamento.jsx";
 import { useContext, useEffect, useRef, useState } from "react";
 import { mensagemBanco } from "../../../services/banco.js";
@@ -41,7 +44,6 @@ function FichasGerenciamento(props) {
 
   const totalDe = { todas: fichas.filter(ficha => !ficha.arquivar).length, favoritas: fichas.filter(ficha => ficha.favoritar && !ficha.arquivar).length, arquivadas: fichas.filter(ficha => ficha.arquivar).length, };
 
-  let sinal = hiddenD ? "➖" : "➕";
 
   useEffect(() => {
     let ativo = true;
@@ -93,6 +95,7 @@ function FichasGerenciamento(props) {
     return (
       <div className="ficha-edit">
         <button onClick={() => {
+          if (ficha.modeloFicha) return props.setFichaShow(ficha);
           iniciarEdicao(ficha);
           props.setFichaShow("FichaEdicao");
         }}>
@@ -144,7 +147,8 @@ function FichasGerenciamento(props) {
   }
 
   async function enviarDialogo(evento) {
-    evento.preventDefault();
+    evento?.preventDefault();
+    if (evento && dialogo.tipo !== "colecao") return;
     if (processandoDialogo) return;
 
     const criando = dialogo.tipo === "colecao";
@@ -221,6 +225,11 @@ function FichasGerenciamento(props) {
         <div className="mb">
           <div className="ficha-card-lateral fs-0">
             <div className="fs-0 title-MF"><h3 className="no-m">Minhas Fichas</h3></div>
+            <div className="btn-new-ficha">
+              <button onClick={() => { resetarFicha(); props.setFichaShow("FichaCriação"); }}>
+                <Icone nome="ficha" tamanho={19} /> Criar nova ficha
+              </button>
+            </div>
             <ul className="ul-card-lateral">
               <div onClick={() => { setopSelected("Todas"); setColecaoSelecionadaId(null) }} className={!colecaoSelecionada && opSelected === "Todas" ? "list-ficha-card-lateral opselected" : "list-ficha-card-lateral"}><li>Todas</li> <p className="totalDe-fichas no-m" >{totalDe.todas}</p></div>
               <div onClick={() => { setopSelected("Favoritas"); setColecaoSelecionadaId(null) }} className={!colecaoSelecionada && opSelected === "Favoritas" ? "list-ficha-card-lateral opselected" : "list-ficha-card-lateral"}><li>Favoritas</li> <p className="totalDe-fichas no-m" >{totalDe.favoritas}</p></div>
@@ -229,7 +238,7 @@ function FichasGerenciamento(props) {
             <section className="fichas-colecoes" aria-labelledby="titulo-colecoes">
               <div className="fichas-coleções">
                 <h3 id="titulo-colecoes" className="no-m">Coleções</h3>
-                <button type="button" aria-label="Criar coleção" onClick={() => setDialogo({ tipo: "colecao" })}>➕</button>
+                <button type="button" aria-label="Criar coleção" onClick={() => setDialogo({ tipo: "colecao" })}><Icone nome="mais" /></button>
               </div>
               {colecoes.length > 0 ? (
                 <ul className="rolagem ul-card-lateral lista-colecoes">
@@ -255,18 +264,15 @@ function FichasGerenciamento(props) {
             </section>
           </div>
 
-          <div className="btn-new-ficha">
-            <button onClick={() => { resetarFicha(); props.setFichaShow("FichaCriação") }}><h3>➕</h3><strong>Criar nova Ficha</strong></button>
-          </div>
         </div>
 
         <div className="ficha-conteudos f1">
-          <div className="d-f gap-20 title-destaque"><h3 className="bl no-m">Ficha em Destaque</h3> <button onClick={() => sethiddenD(!hiddenD)} className="hidden-destaque">{sinal}</button></div>
+          <div className="d-f gap-20 title-destaque"><h3 className="bl no-m">Ficha em Destaque</h3> <button onClick={() => sethiddenD(!hiddenD)} className="hidden-destaque" aria-expanded={hiddenD} aria-label={hiddenD ? "Recolher destaque" : "Mostrar destaque"}><Icone nome={hiddenD ? "menos" : "mais"} /></button></div>
           {hiddenD && fichaDestaque && <div className="card-ficha">
             <div className="picture-card-ficha"><img className="img-back" src={import.meta.env.BASE_URL + "fundos/moldura-card-ficha.png"} alt="moldura" /><Foto className="picture-in-card" arquivo={fichaDestaque.personagemImg} alt="Personagem" /></div>
             <div className="resumo-info">
               <h2 className="no-m">{fichaDestaque.personagemInfos.nome}</h2>
-              <div className="d-f gap-20"><p className="no-m">{fichaDestaque.personagemInfos.idade} Anos</p>|<p className="no-m">{fichaDestaque.personagemInfos.cr}</p>|<p className="no-m">{fichaDestaque.numberDeMaster} Maestrias</p></div>
+              <div className="d-f gap-20"><p className="no-m">{fichaDestaque.personagemInfos.idade} Anos</p>{fichaDestaque.personagemInfos.cr && <>|<p className="no-m">{fichaDestaque.personagemInfos.cr}</p></>}|<p className="no-m">{fichaDestaque.numberDeMaster} Maestrias</p></div>
               <p className="sobre-p rolagem no-m">{fichaDestaque.personagemInfos.descri}</p>
             </div>
             {acoesDaFicha(fichaDestaque)}
@@ -302,15 +308,7 @@ function FichasGerenciamento(props) {
                 ))}
               </fieldset>
             )}
-            <div className="fichas-grid">
-              {fichasDaGrade.map(ficha => (
-                <div className="card-ficha-mini" key={ficha.id}>
-                  <div className="picture-card-ficha fs-0"><img className="img-back" src={import.meta.env.BASE_URL + "fundos/moldura-card-ficha.png"} alt="moldura" /><Foto className="picture-in-card" arquivo={ficha.personagemImg} alt="Personagem" /></div>
-                  <div className="rolagem"><h2 className="no-m">{ficha.personagemInfos.nome}</h2></div>
-                  {acoesDaFicha(ficha)}
-                </div>
-              ))}
-            </div>
+            <Carrossel key={colecaoSelecionadaId ?? opSelected} fichas={fichasDaGrade} acoes={acoesDaFicha} />
 
           </div>
 
@@ -368,13 +366,9 @@ function FichasGerenciamento(props) {
               >
                 Cancelar
               </button>
-              <button
-                type="submit"
-                className={dialogo.tipo !== "colecao" ? "ficha-dialogo-excluir" : undefined}
-                disabled={processandoDialogo}
-              >
-                {dialogo.tipo === "colecao" ? "Criar coleção" : rotuloExclusao}
-              </button>
+              {dialogo.tipo === "colecao" ?
+                <button type="submit" disabled={processandoDialogo}>Criar coleção</button> :
+                <Segurar className="ficha-dialogo-excluir" disabled={processandoDialogo} confirmar={enviarDialogo} />}
             </div>
           </form>
         )}

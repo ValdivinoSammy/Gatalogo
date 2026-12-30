@@ -49,7 +49,6 @@
     .apoiadores-banner { background-color: #40295b; }
     .ca-btn { background-color: var(--cor-fundo-secundario); }
     .ca-btn:hover { background-color: var(--cor-superficie-hover); }
-    .btn-new-ficha button h3 { color: inherit; }
     .card-atributo-superior, .options .selecionado { background-color: var(--cor-superficie-ativa); }
     .opselected .totalDe-fichas { background-color: var(--tema-destaque); color: var(--tema-tinta); }
     .editor-item input:not([type=file]), .editor-item button[type=button] { background: var(--campo-fundo); }
@@ -103,9 +102,7 @@
         background-color: #b495d7;
         background-blend-mode: multiply;
     }
-    .cards-conteudo::before {
-        background: linear-gradient(95deg, #241933 5%, #251936ed 38%, #24133314 100%);
-    }
+
     .conta { background-color: #655184; }
     .cp-topo { --mapa: url("/fundos/campanha-mapa.webp"); }
     .cp-banner { --castelo: url("/fundos/campanhas-castelo.webp"); }

@@ -1,5 +1,5 @@
 import Carregamento from "./componentes/Carregamento.jsx";
-import { useContext, useEffect, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useState } from 'react';
 import { MenuContext } from './contexts/MenuContext';
 import { FichaProvider } from './contexts/FichaProvider.jsx';
 import Header from './componentes/Header/Header';
@@ -10,7 +10,10 @@ import Conta from './componentes/Conta/Conta.jsx';
 import { acompanharSessao, authConfigurado } from './services/auth.js';
 import { carregarPerfil, mensagemBanco } from './services/banco.js';
 import './App.css';
+import './styles/interacoes.css';
 
+
+const Sistemas = lazy(() => import("./componentes/Sistema/Sistemas.jsx"));
 
 function App() {
   const { perfilAberto, setPerfilAberto, conteudoAtual, setConteudoAtual, setselectedAtual } = useContext(MenuContext);
@@ -65,11 +68,10 @@ function App() {
         ? <Carregamento icone="campanhas" mensagem="Buscando suas campanhas…" />
         : <Campanha key={"campanha-" + usuarioId} usuarioId={usuarioId} />)}
       {conteudoAtual === "Sistema" && (
-        <main className="m-limite">
-          <h1>Sistemas</h1>
-          <p>A criação de sistemas ainda está em desenvolvimento.</p>
-          <button onClick={() => { setConteudoAtual("Inicio"); setselectedAtual("Inicio"); }}>Voltar ao início</button>
-        </main>
+        <Suspense fallback={<Carregamento icone="fichas" mensagem="Abrindo modelos…" />}>
+          {carregandoSessao ? <Carregamento icone="perfil" mensagem="Verificando sua sessão…" />
+            : <Sistemas key={usuarioId ?? "local"} dono={usuarioId} />}
+        </Suspense>
       )}
       {(perfilAberto || conteudoAtual === "Conta") && <Conta key={"conta-" + usuarioId} voltar={perfilAberto ? () => setPerfilAberto(false) : undefined} perfil={perfilAtual} aoSalvar={setPerfil} sessao={sessao} carregando={carregandoSessao} aoEntrar={concluirLogin} />}
     </>

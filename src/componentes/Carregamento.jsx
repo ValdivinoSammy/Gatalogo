@@ -20,6 +20,13 @@ const icones = {
 };
 
 export default function Carregamento({ icone, mensagem, compacto = false }) {
+  if (!compacto && ["fichas", "campanhas", "perfil"].includes(icone)) {
+    return <div className={"esqueleto esqueleto-" + icone} role="status">
+      <p>{mensagem}</p>
+      {Array.from({ length: icone === "perfil" ? 1 : 3 }, (_, i) =>
+        <div key={i} aria-hidden="true"><span /><span /><span /></div>)}
+    </div>;
+  }
   return (
     <div className={compacto ? "carregamento compacto" : "carregamento"} role="status">
       <div className="carregamento-simbolo" aria-hidden="true">

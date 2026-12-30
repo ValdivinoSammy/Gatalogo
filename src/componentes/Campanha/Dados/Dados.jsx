@@ -1,3 +1,5 @@
+import Segurar from "../../Segurar.jsx";
+import Icone from "../../Icone.jsx";
 import { useEffect, useState } from "react";
 import { mensagemBanco } from "../../../services/banco.js";
 import { excluirBuild, formula, limite, listarBuilds, rolar, salvarBuild, tipos } from "./rolagens.js";
@@ -20,7 +22,6 @@ function Editor({ sala, ficha, leitura }) {
   const [bonus, setBonus] = useState("0");
   const [edicao, setEdicao] = useState(null);
   const [nome, setNome] = useState("");
-  const [excluir, setExcluir] = useState(null);
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -80,10 +81,9 @@ function Editor({ sala, ficha, leitura }) {
   }
 
   function apagar(id) {
-    executar(async () => {
+    return executar(async () => {
       await excluirBuild(id);
       setLista(antes => antes.filter(x => x.id !== id));
-      setExcluir(null);
       if (edicao?.id === id) setEdicao(null);
     });
   }
@@ -140,7 +140,7 @@ function Editor({ sala, ficha, leitura }) {
         ) : (
           <div className="dados-acoes">
             <button disabled={!valido} onClick={() => jogar()}>Rolar dados</button>
-            {!leitura && <button disabled={!lista} className="cp-claro" onClick={() => editar(null)}>＋ Criar build</button>}
+            {!leitura && <button disabled={!lista} className="cp-claro" onClick={() => editar(null)}><Icone nome="mais" /> Criar build</button>}
           </div>
         )}
         {erro && <p role="alert">{erro}</p>}
@@ -152,16 +152,11 @@ function Editor({ sala, ficha, leitura }) {
                 <div><b>{item.nome}</b><br />{formula(item.dados,item.bonus)}</div>
                 <button onClick={() => jogar(item.id)}>Rolar</button>
               </div>
-              {!leitura && (excluir === item.id ? <>
-                <p>Excluir esta build?</p>
-                <div className="dados-linha">
-                  <button className="cp-claro" onClick={() => setExcluir(null)}>Cancelar</button>
-                  <button onClick={() => apagar(item.id)}>Excluir build</button>
-                </div>
-              </> : <div className="dados-links">
-                <button className="cp-link" onClick={() => editar(item)}>Editar</button>
-                <button className="cp-link" onClick={() => setExcluir(item.id)}>Excluir</button>
-              </div>)}
+              {!leitura && <div className="build-acoes">
+                <button type="button" onClick={() => editar(item)}><Icone nome="editar" tamanho={16} /> Editar</button>
+                <Segurar direto className="build-excluir" confirmar={() => apagar(item.id)}
+                  icone={<Icone nome="excluir" tamanho={16} />} />
+              </div>}
             </div>
           ))}
         </>}

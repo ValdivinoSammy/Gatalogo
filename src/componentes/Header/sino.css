@@ -1,6 +1,5 @@
 .header .sino-abrir {
-  position: absolute;
-  right: 59px;
+  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
@@ -21,14 +20,6 @@
   font: bold 12px/19px sans-serif;
   background: var(--cor-texto);
   color: var(--cor-fundo-secundario);
-}
-@media (min-width: 652px) {
-  .header .list-ul > .perfil { margin-left: 45px; }
-  .header:has(.conta-atalho:not(.conta-atalho-avatar)) .sino-abrir { right: 81px; }
-}
-@media (max-width: 651px) {
-  .header .sino-abrir { position: relative; right: auto; margin-left: auto; }
-  .header .menu { z-index: 1; }
 }
 .convites-modal {
   box-sizing: border-box;

@@ -1,34 +1,18 @@
+import Icone from "../Icone.jsx";
+import DiscordPerfil from "./DiscordPerfil.jsx";
+import { discordAtivo } from "../../services/discord.js";
+import CartaoPerfil from "./CartaoPerfil.jsx";
 import { useRef, useState } from "react";
 import { mensagemBanco, salvarPerfil } from "../../services/banco.js";
 import Foto from "../Foto.jsx";
 
-function Tema() {
-  const [escuro, setEscuro] = useState(document.documentElement.dataset.tema === "escuro");
-
-  function alternar() {
-    const tema = escuro ? "claro" : "escuro";
-    document.documentElement.dataset.tema = tema;
-    setEscuro(!escuro);
-    try {
-      localStorage.setItem("gatalogo:tema", tema);
-    } catch {
-      // A troca ainda funciona quando o navegador bloqueia o armazenamento.
-    }
-  }
-
-  return (
-    <button type="button" role="switch" aria-checked={escuro} className="perfil-tema" onClick={alternar}>
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-        <path d="M21 14a9.5 9.5 0 0 1-11-11A9.5 9.5 0 1 0 21 14Z" strokeLinejoin="round" />
-        <path d="M17 2v8M13 6h8" strokeLinecap="round" />
-      </svg>
-      Tema escuro
-      <span aria-hidden="true" />
-    </button>
-  );
-}
-
-export default function Perfil({ perfil, aoSalvar }) {
+export default function Perfil({ perfil, aoSalvar, sair, saindo }) {
+  const [editando, setEditando] = useState(false);
+  const [links, setLinks] = useState([]);
+  const [conectando, setConectando] = useState(false);
+  const redes = perfil.redes ?? [];
+  const discord = discordAtivo && redes.find(link => /^https:\/\/discord\.com\/users\/\d+\/?$/.test(link));
+  const limite = discord ? 3 : 4;
   const seletor = useRef(null);
   const [foto, setFoto] = useState(null);
   const [mensagem, setMensagem] = useState("");
@@ -36,12 +20,15 @@ export default function Perfil({ perfil, aoSalvar }) {
 
   async function enviar(evento) {
     evento.preventDefault();
+    if (conectando || ocupado) return;
     const campos = new FormData(evento.currentTarget);
+    if (discord) campos.append("rede", discord);
     setOcupado(true);
     setMensagem("");
     try {
-      const atualizado = await salvarPerfil(perfil, campos.get("nome"), foto);
+      const atualizado = await salvarPerfil(perfil, campos, foto);
       aoSalvar(atualizado);
+      setEditando(false);
       setFoto(null);
       setMensagem("Perfil salvo.");
     } catch (erro) {
@@ -53,7 +40,22 @@ export default function Perfil({ perfil, aoSalvar }) {
 
   return (
     <>
-      <form onSubmit={enviar} className="conta-form">
+      {!editando ? <CartaoPerfil perfil={perfil} proprio>
+        <div className="perfil-acoes">
+          <button type="button" aria-label="Editar perfil" title="Editar perfil" disabled={saindo}
+            onClick={() => {
+              setLinks(redes.filter(link => link !== discord));
+              setMensagem("");
+              setEditando(true);
+            }}>
+            <Icone nome="editar" />
+          </button>
+          <button type="button" className="perfil-sair" aria-label="Sair da conta" title="Sair da conta"
+            disabled={saindo} onClick={sair}>
+            <Icone nome="sair" />
+          </button>
+        </div>
+      </CartaoPerfil> : <form onSubmit={enviar} className="conta-form perfil-edicao">
         <div className="perfil-imagem">
           <button type="button" className="perfil-trocar" disabled={ocupado}
             onClick={() => seletor.current.click()}>
@@ -80,9 +82,41 @@ export default function Perfil({ perfil, aoSalvar }) {
         </div>
         <label htmlFor="nome-perfil">Nome de exibição</label>
         <input id="nome-perfil" name="nome" maxLength={80} defaultValue={perfil.nome} disabled={ocupado} />
-        <button className="conta-enviar" disabled={ocupado}>Salvar perfil</button>
-      </form>
-      <Tema />
+        <label htmlFor="usuario-perfil">Nome de usuário (@)</label>
+        <input id="usuario-perfil" name="usuario" defaultValue={perfil.usuario} required
+          pattern="@?[A-Za-z0-9_]{3,24}" title="Use de 3 a 24 letras sem acento, números ou _"
+          autoCapitalize="none" spellCheck={false} disabled={ocupado} />
+        <small>Use de 3 a 24 letras sem acento, números ou _.</small>
+        <label htmlFor="sobre-perfil">Sobre mim</label>
+        <textarea id="sobre-perfil" name="sobre" rows={3} maxLength={240} disabled={ocupado}
+          defaultValue={perfil.sobre} placeholder="Que tipo de aventura você gosta de jogar?" />
+        <fieldset className="perfil-sociais" disabled={ocupado || conectando}>
+          <legend>Redes sociais</legend>
+          {discordAtivo && <DiscordPerfil perfil={perfil} aoSalvar={aoSalvar} vinculo={discord}
+            bloquear={setConectando} ocupado={conectando} semEspaco={links.filter(link => link.trim()).length >= 4} />}
+          {links.map((link, i) => (
+            <div className="perfil-link" key={i}>
+              <input type="url" name="rede" maxLength={512} aria-label={"Link " + (i + 1)}
+                value={link} placeholder="https://…" onChange={e => setLinks(links.map((atual, j) => i === j ? e.target.value : atual))} />
+              <button type="button" className="conta-alternar" aria-label={"Remover link " + (i + 1)}
+                onClick={() => setLinks(links.filter((_, j) => j !== i))}>×</button>
+            </div>
+          ))}
+          {links.length < limite && <button type="button" className="conta-alternar perfil-adicionar"
+            onClick={() => setLinks([...links, ""])}>+ Adicionar link</button>}
+          <small>Até 4 redes no perfil. Use links HTTPS.</small>
+        </fieldset>
+        <label className="perfil-compartilhar">
+          <input type="checkbox" name="mostrar" defaultChecked={perfil.mostrar_campanhas} disabled={ocupado} />
+          Mostrar todas as minhas campanhas aos colegas de mesa
+        </label>
+        <small>Quem joga com você verá seu perfil e suas redes. Por padrão, só aparecem as campanhas em comum.</small>
+        <div className="perfil-botoes">
+          <button type="button" disabled={ocupado || conectando} className="conta-alternar"
+            onClick={() => { setEditando(false); setFoto(null); setMensagem(""); }}>Cancelar</button>
+          <button className="conta-enviar" disabled={ocupado || conectando}>Salvar perfil</button>
+        </div>
+      </form>}
       {ocupado && <p role="status">Salvando…</p>}
       {mensagem && <p className="conta-status no-m" role="status">{mensagem}</p>}
     </>

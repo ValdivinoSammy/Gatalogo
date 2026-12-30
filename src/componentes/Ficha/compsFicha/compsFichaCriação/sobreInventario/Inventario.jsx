@@ -1,9 +1,10 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { FichaContext } from "../../../../../contexts/FichaContext.jsx";
+import { totalItens } from "../../../../../services/fichaBase.js";
+import Icone from "../../../../Icone.jsx";
+import { useEffect, useRef, useState } from "react";
 import Foto from "../../../../Foto.jsx";
 import "./inventario.css";
 
-function EditorItem({ item, fechar, aplicar }) {
+function EditorItem({ item, fechar, aplicar, peso, disponivel }) {
     const dialogo = useRef(null);
     const arquivo = useRef(null);
     const [imagem, setImagem] = useState(null);
@@ -21,7 +22,7 @@ function EditorItem({ item, fechar, aplicar }) {
             ...item,
             nome: campos.get("nome"),
             quantidade: Number(campos.get("quantidade")),
-            peso: Number(campos.get("peso")),
+            peso: peso ? Number(campos.get("peso")) : 0,
             imagem: imagem ?? item.imagem,
         });
     }
@@ -45,11 +46,11 @@ function EditorItem({ item, fechar, aplicar }) {
                 </label>
                 <div className="campos-editor-item">
                     <label>Quantidade
-                        <input type="number" name="quantidade" step="any" defaultValue={item.quantidade} />
+                        <input type="number" name="quantidade" required min="1" max={disponivel} step="1" defaultValue={item.quantidade} />
                     </label>
-                    <label>Peso
-                        <input type="number" name="peso" step="any" defaultValue={item.peso} />
-                    </label>
+                    {peso && <label>Peso
+                        <input type="number" name="peso" min="0" step="any" defaultValue={item.peso} />
+                    </label>}
                 </div>
                 <div className="acoes-editor-item">
                     <button type="button" onClick={fechar}>Cancelar</button>
@@ -60,9 +61,12 @@ function EditorItem({ item, fechar, aplicar }) {
     );
 }
 
-function Inventario() {
-    const { inventario, setInventario } = useContext(FichaContext);
+function Inventario({ modelo, configurar, valores: inventario, setValores: setInventario, regras, setRegras }) {
     const [editando, setEditando] = useState(null);
+
+    const total = totalItens(inventario);
+    const peso = inventario.reduce((soma, item) => soma + item.quantidade * item.peso, 0);
+    const limite = regras.limiteItens;
 
     function aplicar(item) {
         setInventario(itens => itens.map(atual => atual.id === item.id ? item : atual));
@@ -71,24 +75,48 @@ function Inventario() {
 
     return (
         <>
-            {editando && <EditorItem item={editando} fechar={() => setEditando(null)} aplicar={aplicar} />}
-            <div className="atributos-box">
+            <div className="base-titulo">
+                <h2>Inventário</h2>
+                {!modelo && <div className="base-opcoes">
+                    <button aria-label="Remover último item" disabled={!inventario.length}
+                        onClick={() => setInventario(inventario.slice(0, -1))}><Icone nome="menos" /></button>
+                    <button aria-label="Adicionar item" disabled={limite != null && total >= limite}
+                        onClick={() => setInventario([...inventario, {
+                            id: crypto.randomUUID(), nome: "Item " + (inventario.length + 1), quantidade: 1, peso: 0,
+                        }])}><Icone nome="mais" /> Adicionar item</button>
+                </div>}
+            </div>
+            {configurar && <div className="base-opcoes">
+                <label><input type="checkbox" checked={regras.peso}
+                    onChange={e => setRegras({ ...regras, peso: e.target.checked })} /> Peso por item</label>
+                <label>Limite de itens
+                    <input type="number" min="0" placeholder="Livre" value={limite ?? ""}
+                        onChange={e => setRegras({ ...regras, limiteItens: e.target.value === "" ? null : Number(e.target.value) })} />
+                </label>
+            </div>}
+            {!modelo && <>
+            <p className="no-m">{total}{limite != null && " / " + limite} itens
+                {regras.peso && " · Peso total " + Number(peso.toFixed(2))}</p>
+            {editando && <EditorItem item={editando} peso={regras.peso}
+                disponivel={limite == null ? undefined : limite - total + Number(editando.quantidade)} fechar={() => setEditando(null)} aplicar={aplicar} />}
+            {!inventario.length ? <p className="maestria-vazia">Inventário vazio.</p> : <div className="atributos-box">
                 {inventario.map(item => {
                     return (
                         <div className="card-atributo" key={item.id}>
                             <div className="card-atributo-superior card-img-inv">
-                                <button type="button" aria-label={"Editar " + item.nome} onClick={() => setEditando(item)} className="fs-0 btn-item-inv">🖊</button>
+                                <button type="button" aria-label={"Editar " + item.nome} onClick={() => setEditando(item)} className="fs-0 btn-item-inv"><Icone nome="editar" tamanho={16} /></button>
                                 <Foto className="item-imagem" alt="Item" arquivo={item.imagem} padrao={import.meta.env.BASE_URL + "Gato_semLogo.png"} />
                             </div>
-                            <div className="atributos rolagem" id="card-item-inferior">
+                            <div className="atributos rolagem card-item-inferior">
                                 <p className="no-m">{item.nome}</p>
                                 <p className="no-m" >{`x${item.quantidade}`}</p>
-                                <p className="no-m" >{`${item.peso} Peso`}</p>
+                                {regras.peso && <p className="no-m">Peso {item.peso}</p>}
                             </div>
                         </div>
                     )
                 })}
-            </div>
+            </div>}
+            </>}
         </>
     )
 }

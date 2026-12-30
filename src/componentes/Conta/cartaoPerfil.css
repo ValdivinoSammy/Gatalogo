@@ -1,0 +1,253 @@
+.cartao-perfil, .perfis-modal article.cartao-perfil {
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 16px;
+    background: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+    font: 1rem/1.45 'Lora', serif;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+.perfil-capa {
+    height: 86px;
+    background: var(--cor-fundo) url("/fundos/campanha-mapa.webp") 56% 45% / cover;
+    border-bottom: 1px solid var(--cor-borda-hover);
+}
+[data-tema="escuro"] .perfil-capa { background-color: #755394; background-blend-mode: multiply; }
+.perfil-retrato {
+    position: relative;
+    margin: -46px auto 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+}
+.perfil-retrato::before, .perfil-retrato::after {
+    content: "✦";
+    color: var(--cor-texto);
+    text-shadow: 0 0 5px var(--cor-fundo-secundario);
+}
+.perfil-retrato .foto-perfil {
+    display: block;
+    width: 90px;
+    height: 90px;
+    border: 4px solid var(--cor-fundo-secundario);
+    box-shadow: 0 0 0 1px var(--cor-borda), var(--sombra);
+}
+.perfil-bio { padding: 0 14px 16px; }
+.perfil-bio h2 { margin: 0; font-size: 1.42rem; }
+.perfil-bio > span { color: var(--cor-texto); font-size: .94rem; }
+.cartao-perfil .perfil-bio p { margin: 12px 0 0; white-space: pre-wrap; }
+.perfil-bio details { margin-top: 16px; background: var(--cor-fundo); border-radius: 12px; }
+.perfil-bio summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px;
+    font-weight: 600;
+}
+.perfil-bio summary::-webkit-details-marker { display: none; }
+.perfil-bio summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.perfil-bio details[open] summary::after { transform: rotate(225deg); }
+.perfil-bio ul {
+    margin: 0;
+    max-height: 160px;
+    overflow-y: auto;
+    padding: 0 14px 12px;
+    text-align: left;
+    list-style: none;
+}
+.perfil-bio li { padding: 7px 0; border-top: 1px solid var(--cor-borda-hover); }
+.perfil-bio li::before { content: "✧"; margin-right: 8px; }
+.perfil-bio details p { padding: 0 8px 12px; }
+.perfil-redes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 14px;
+    padding: 4px 10px;
+    border-top: 1px solid var(--cor-borda-hover);
+}
+.perfil-redes a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--cor-texto);
+}
+.perfil-redes a:is(:hover, :focus-visible) {
+    background: var(--cor-fundo);
+    color: var(--cor-texto-secundario);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .perfil-redes a { transition: background .18s, color .18s, transform .18s; }
+    .perfil-redes a:hover { transform: translateY(-2px); }
+}
+.perfil-edicao textarea, .perfil-edicao fieldset {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pequeno);
+    margin: 0;
+}
+.perfil-edicao textarea {
+    font: inherit;
+    color: inherit;
+    background: var(--cor-fundo);
+    resize: vertical;
+}
+.perfil-edicao small { display: block; margin: 0 0 8px; line-height: 1.5; }
+.perfil-edicao fieldset small { margin: 8px 0 0; }
+.perfil-edicao legend { font-weight: bold; padding: 0 5px; }
+.perfil-compartilhar { display: flex; align-items: center; gap: 10px; padding-top: 6px; }
+.perfil-edicao .perfil-compartilhar input { flex: 0 0 19px; min-height: auto; height: 19px; margin: 0; }
+.perfil-botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.perfil-botoes button { flex: 1; }
+.cp .perfis-abrir, .cp .perfis-pessoa { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.cp .perfis-pessoa { padding: 10px; text-align: left; }
+.perfis-pessoa img { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; }
+.perfis-pessoa span { flex: 1; min-width: 0; }
+.perfis-pessoa small { display: block; font-weight: normal; }
+.perfis-modal .convites-topo h2 { font-size: 1.26rem; }
+
+.perfil-discord {
+    border-bottom: 1px solid var(--cor-borda-hover);
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+.discord-linha, .perfil-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.discord-linha svg { color: var(--cor-texto); }
+.discord-linha button { margin-left: auto; padding-inline: 12px; }
+.perfil-link { margin-bottom: 8px; }
+.perfil-link input { flex: 1; min-width: 0; margin: 0; }
+.perfil-link button { width: 44px; padding: 0; font-size: 1.3rem; }
+.perfil-adicionar { width: 100%; border-style: dashed; }
+.perfil-sociais small { font-size: .82rem; color: var(--cor-texto-secundario); }
+
+/* Perfil do titular. Os cartões de colegas não têm controles de conta. */
+.conta-card:has(.perfil-proprio) {
+    position: relative;
+    width: min(100%, 446px);
+    padding: 12px;
+    border-radius: 26px;
+    box-shadow: var(--sombra-forte);
+    background: linear-gradient(130deg, color-mix(in srgb, var(--cor-borda) 14%, transparent), transparent 45%),
+        var(--cor-fundo-secundario);
+}
+.conta-card:has(.perfil-proprio) .conta-cabecalho {
+    position: absolute;
+    top: 25px;
+    left: 27px;
+    z-index: 1;
+}
+.conta-card:has(.perfil-proprio) .perfil-voltar {
+    min-height: 40px;
+    padding: 0 9px;
+    border-color: transparent;
+    gap: 6px;
+    font-size: .88rem;
+}
+.cartao-perfil.perfil-proprio {
+    --recuo: clamp(18px, 6vw, 32px);
+    position: relative;
+    isolation: isolate;
+    border-radius: 18px;
+    text-align: left;
+}
+.perfil-proprio .perfil-capa {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 158px;
+    border: none;
+    z-index: -1;
+    opacity: .48;
+    mask-image: linear-gradient(to bottom, #000 25%, transparent);
+}
+.perfil-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
+    padding: 12px 13px 0;
+}
+.conta-card .perfil-acoes button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 50%;
+    background: var(--cor-fundo-secundario);
+    color: var(--cor-texto-secundario);
+}
+.perfil-acoes button:is(:hover, :focus-visible) {
+    background: var(--cor-fundo);
+    border-color: var(--cor-borda);
+}
+.perfil-acoes .perfil-sair:is(:hover, :focus-visible) {
+    color: var(--cor-erro);
+    border-color: currentColor;
+}
+.perfil-proprio .perfil-retrato {
+    margin: 7px var(--recuo) 15px;
+    justify-content: flex-start;
+    width: fit-content;
+}
+.perfil-proprio .perfil-retrato::before { content: none; }
+.perfil-proprio .perfil-retrato::after {
+    position: absolute;
+    right: -6px;
+    bottom: 0;
+    font-size: 21px;
+    text-shadow: 0 0 4px var(--cor-fundo-secundario);
+}
+.perfil-proprio .foto-perfil { width: 78px; height: 78px; object-fit: cover; }
+.perfil-proprio .perfil-bio { padding: 0 var(--recuo) 25px; }
+.perfil-proprio h2 { font-size: 1.48rem; line-height: 1.3; }
+.perfil-proprio .perfil-bio > span { display: block; margin-top: 3px; }
+.perfil-proprio .perfil-bio p { line-height: 1.6; font-size: .96rem; }
+.perfil-proprio details { background: transparent; margin-top: 20px; }
+.perfil-proprio summary {
+    width: fit-content;
+    min-height: 40px;
+    padding: 8px 15px;
+    font-size: .86rem;
+    background: var(--cor-fundo);
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 22px;
+}
+.perfil-proprio summary:hover, .perfil-proprio details[open] summary {
+    border-color: var(--cor-borda);
+    box-shadow: 0 0 10px color-mix(in srgb,var(--cor-borda) 22%,transparent);
+}
+.perfil-proprio .perfil-bio ul { margin-top: 10px; padding: 0; }
+.perfil-proprio .perfil-bio li { border: 0; padding: 4px 0; }
+.perfil-proprio .perfil-redes {
+    justify-content: flex-start;
+    padding: 10px calc(var(--recuo) - 10px);
+    gap: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .perfil-acoes button, .perfil-proprio summary::after { transition: transform .18s ease; }
+    .perfil-acoes button:hover { transform: translateY(-2px); }
+}

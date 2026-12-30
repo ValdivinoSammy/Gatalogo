@@ -1,58 +1,39 @@
-import { useContext } from "react";
-import { FichaContext } from "../../../../../contexts/FichaContext.jsx";
-import "./editAtributos.css";
+import { atributosPadrao, MIN_ATRIBUTOS, MAX_ATRIBUTOS } from "../../../../../services/fichaBase.js";
 
-function Atributos(props) {
-    const {numberAtributos, setNumberAtributos, editAtributos, seteditAtributos, atributos, setAtributos} = useContext(FichaContext);
-
-
-    function saveAtributos(n) {
-        const newAtributes = [];
-        let h = 0;
-        for (let i = 0; i < n; i++) {
-            newAtributes.push({nome: document.getElementsByClassName("ipt-att-get")[h].value, 
-                               valor: document.getElementsByClassName("ipt-att-get")[(h + 1)].value});
-            h = h + 2;
-        }
-        setAtributos(newAtributes);
-        seteditAtributos(false);
+export default function Atributos({ modelo, configurar, valores: atributos, setValores: setAtributos, regras, setRegras }) {
+    function mudar(indice, campo, valor) {
+        setAtributos(lista => lista.map((item, i) => i === indice ? { ...item, [campo]: valor } : item));
     }
-
 
     return (
         <>
-            {editAtributos && <>
-                <div className="doc-out" onClick={() => seteditAtributos(false)}>
-                </div>
-                <div className="card-edit-status">
-                    {!props.modoEdicao && ( <div className="d-f gap-20 line-att-edit"><p className="p-status fs-0">Quantidade de Atributos: </p><input type="number" min={3} max={9} value={numberAtributos} onChange={e => setNumberAtributos(Number(e.target.value))} className="slct-att f1" /></div> )}
-                    <div className="edit-att-roll rolagem f1">
-                        {atributos.map((atributo, index) => {
-                            return (
-                                <div className="line-att-edit d-f gap-20" key={index}>
-                                    <p className="p-status fs-0">{`atributo`} : </p>
-                                    <input className="input-edit-status f1 ipt-att-get" type="text" maxLength={25} defaultValue={atributo.nome} />
-                                    <input className="input-edit-status fs-0 ipt-att-get" type="number" defaultValue={atributo.valor} />
-                                </div>
-                            )
-                        })}
+            <div className="base-titulo">
+                <h2>Atributos</h2>
+                {configurar && <div className="base-opcoes">
+                    <label>Quantidade
+                        <select value={atributos.length} onChange={e => setAtributos(atributosPadrao(Number(e.target.value), atributos))}>
+                            {Array.from({ length: MAX_ATRIBUTOS - MIN_ATRIBUTOS + 1 }, (_, i) =>
+                                <option key={i}>{i + MIN_ATRIBUTOS}</option>)}
+                        </select>
+                    </label>
+                    <label>Máximo
+                        <input type="number" min="0" placeholder="Livre" value={regras.maxAtributo ?? ""}
+                            onChange={e => setRegras({ ...regras, maxAtributo: e.target.value === "" ? null : Number(e.target.value) })} />
+                    </label>
+                </div>}
+                {!configurar && regras.maxAtributo != null && <span>0 a {regras.maxAtributo} pontos</span>}
+            </div>
+            <div className="base-atributos">
+                {atributos.map(({ nome, valor }, i) => (
+                    <div key={i}>
+                        {configurar ? <input className="base-nome" aria-label={"Nome do atributo " + (i + 1)}
+                            maxLength={25} value={nome} onChange={e => mudar(i, "nome", e.target.value)} />
+                            : <strong>{nome}</strong>}
+                        {!modelo && <input type="number" aria-label={"Valor de " + nome} min="0" max={regras.maxAtributo ?? undefined}
+                            value={valor} onChange={e => mudar(i, "valor", e.target.value)} />}
                     </div>
-                    <button className="fs-0" onClick={() => saveAtributos(numberAtributos)}>Salvar</button>
-                </div>
-            </>}
-            <div className="atributos-box">
-                {atributos.map((atributo, index) => {
-                return (
-                    <div className="card-atributo" key={index}>
-                        <div className="card-atributo-superior">
-                            <p className="no-m">{atributo.nome}</p>
-                        </div>
-                        <div className="atributos masterView-ajust"><p className="no-m">{atributo.valor}</p></div>
-                    </div>
-                )})}
+                ))}
             </div>
         </>
-    )
+    );
 }
-
-export default Atributos

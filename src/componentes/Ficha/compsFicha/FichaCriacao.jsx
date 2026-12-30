@@ -1,22 +1,20 @@
+import Icone from "../../Icone.jsx";
 import FotosAndInfos from "./compsFichaCriação/FotoAndInfos.jsx";
 import FGeral from "./compsFichaCriação/FichaGeral.jsx";
 
-function FichaCriacao(props) {
-    
-
+export default function FichaCriacao({ setFichaShow, modoEdicao }) {
     return (
-        <>
+        <main className="editor-ficha">
+            <div className="editor-topo">
+                <button className="editor-voltar" onClick={() => setFichaShow("FichaGerenciamento")}>
+                    <Icone nome="voltar" /> Voltar
+                </button>
+                <h1>{modoEdicao ? "Editar ficha" : "Nova ficha"}</h1>
+            </div>
             <div className="ficha-card-create">
                 <FotosAndInfos />
-                <FGeral setFichaShow={props.setFichaShow} modoEdicao={props.modoEdicao} />
+                <FGeral setFichaShow={setFichaShow} modoEdicao={modoEdicao} />
             </div>
-            <button className="back-to-before" onClick={() => props.setFichaShow("FichaGerenciamento")}>↩</button>
-        </>
-    )
+        </main>
+    );
 }
-
-
-
-
-
-export default FichaCriacao

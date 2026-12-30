@@ -8,7 +8,7 @@
 }
 
 .cp :is(h1,h2,h3,p,dl,dd) { margin: 0; }
-.cp :is(button,input) { min-height: 44px; font-weight: 700; font-size: 1.1rem; }
+.cp :is(button,input) { min-height: 44px; font-weight: 700; font-size: 1rem; }
 .cp input:not([type=checkbox]) {
     width: 100%;
     min-width: 0;
@@ -33,7 +33,7 @@
     align-content: center;
     gap: 12px;
 }
-.cp h1 { font-size: clamp(1.65rem, 3vw, 2.45rem); }
+.cp h1 { font-size: clamp(1.65rem, 3vw, 2.1rem); }
 .cp h2 { font-size: 1.25rem; }
 .cp-centro {
     width: min(90%, 1000px);
@@ -46,7 +46,7 @@
     justify-content: space-between;
     gap: 12px;
 }
-.cp-acoes button { padding: 10px 20px; }
+.cp-acoes button { padding: 7px 15px; }
 .cp-acoes button[aria-expanded] {
     display: inline-flex;
     align-items: center;
@@ -115,7 +115,7 @@
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: 22px;
-    padding: 18px 26px;
+    padding: 14px 20px;
     align-items: center;
     text-align: left;
     background-image: linear-gradient(100deg, #faf7fb 55%, #faf7fb88 85%, #faf7fb),

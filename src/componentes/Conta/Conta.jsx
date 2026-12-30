@@ -1,9 +1,10 @@
 import Carregamento from "../Carregamento.jsx";
-import { useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { authConfigurado, cadastrar, entrar, sair } from "../../services/auth.js";
 import Importacao from "./Importacao.jsx";
-import Perfil from "./Perfil.jsx";
 import "./conta.css";
+
+const Perfil = lazy(() => import("./Perfil.jsx"));
 
 function mensagemDoErro(erro) {
   switch (erro.code) {
@@ -32,7 +33,7 @@ function JanelaPerfil({ voltar, children }) {
   }, []);
 
   return (
-    <dialog className="janela-perfil" ref={janela} aria-labelledby="conta-titulo" onCancel={voltar}>
+    <dialog className="janela-perfil" ref={janela} aria-label="Perfil" onCancel={voltar}>
       {children}
     </dialog>
   );
@@ -87,7 +88,7 @@ export default function Conta({ voltar, sessao, carregando, aoEntrar, perfil, ao
 
   const conteudo = (
     <main className="conta">
-      <section className="conta-card" aria-labelledby="conta-titulo">
+      <section className="conta-card" aria-label={sessao ? "Perfil" : undefined} aria-labelledby={sessao ? undefined : "conta-titulo"}>
         <div className="conta-cabecalho">
           {voltar && (
             <button type="button" className="conta-alternar perfil-voltar" onClick={voltar}>
@@ -98,9 +99,9 @@ export default function Conta({ voltar, sessao, carregando, aoEntrar, perfil, ao
               Voltar
             </button>
           )}
-          <h1 id="conta-titulo" className="no-m">
-            {sessao ? "Minha conta" : criando ? "Criar conta" : "Entrar"}
-          </h1>
+          {!sessao && <h1 id="conta-titulo" className="no-m">
+            {criando ? "Criar conta" : "Entrar"}
+          </h1>}
         </div>
 
         {!authConfigurado ? (
@@ -109,14 +110,17 @@ export default function Conta({ voltar, sessao, carregando, aoEntrar, perfil, ao
           <Carregamento compacto icone="perfil" mensagem="Verificando sua sessão…" />
         ) : sessao ? (
           <>
-            <p className="no-m conta-email">{sessao.user.email}</p>
-            {!perfil && <Carregamento compacto icone="perfil" mensagem="Carregando seu perfil…" />}
+            {!perfil && <Carregamento icone="perfil" mensagem="Carregando seu perfil…" />}
             {perfil?.erro && <p role="alert">{perfil.erro}</p>}
-            {perfil && !perfil.erro && <Perfil perfil={perfil} aoSalvar={aoSalvar} />}
+            {perfil && !perfil.erro && (
+              <Suspense fallback={<Carregamento icone="perfil" mensagem="Carregando seu perfil…" />}>
+                <Perfil perfil={perfil} aoSalvar={aoSalvar} sair={encerrarSessao} saindo={ocupado} />
+              </Suspense>
+            )}
             <Importacao key={sessao.user.id} dono={sessao.user.id} />
-            <button type="button" disabled={ocupado} onClick={encerrarSessao}>
+            {perfil?.erro && <button type="button" disabled={ocupado} onClick={encerrarSessao}>
               Sair da conta
-            </button>
+            </button>}
           </>
         ) : (
           <>

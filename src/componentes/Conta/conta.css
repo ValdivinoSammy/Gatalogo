@@ -167,38 +167,6 @@
     background: var(--cor-texto-secundario);
 }
 
-.conta-card .perfil-tema {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    background: var(--cor-fundo-secundario);
-    color: var(--cor-texto-secundario);
-    border: 1px solid var(--cor-borda-hover);
-    font: 600 1rem 'Lora', serif;
-}
-.conta-card .perfil-tema:hover { border-color: var(--cor-borda); }
-.perfil-tema span {
-    width: 44px;
-    height: 24px;
-    margin-left: auto;
-    padding: 3px;
-    border-radius: 16px;
-    background: var(--cor-texto);
-}
-.perfil-tema span::after {
-    content: "";
-    display: block;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--cor-fundo-secundario);
-}
-.perfil-tema[aria-checked=true] span::after { transform: translateX(20px); }
-@media (prefers-reduced-motion: no-preference) {
-    .perfil-tema span::after { transition: transform .18s ease-out; }
-}
-
 html:has(.janela-perfil[open]) {
     overflow: hidden;
 }

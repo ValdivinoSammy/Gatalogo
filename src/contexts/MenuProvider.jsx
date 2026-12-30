@@ -1,5 +1,5 @@
 import { useState } from "react";
-import iconPerfil from "../assets/iconSparxie.jfif";
+import iconPerfil from "../assets/avatar.svg";
 import logo from '../assets/Gatálogo LOGO/Gatálogo_ Logo.png';
 
 import { MenuContext } from "./MenuContext.jsx";

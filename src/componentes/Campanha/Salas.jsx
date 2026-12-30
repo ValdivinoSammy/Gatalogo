@@ -1,3 +1,12 @@
+import Segurar from "../Segurar.jsx";
+import Busca from "../Busca.jsx";
+import EditorCopia from "../Ficha/EditorCopia.jsx";
+import { abrirPersonagem, instanciaDaMesa, salvarPersonagem } from "../../services/personagens.js";
+import { modeloDaSala } from "../../services/modelosBanco.js";
+import EditorModelo from "../Sistema/EditorModelo.jsx";
+import ModeloSala from "./ModeloSala.jsx";
+import Icone from "../Icone.jsx";
+import PerfisMesa from "./PerfisMesa.jsx";
 import Dados from "./Dados/Dados.jsx";
 import Historico from "./Dados/Historico.jsx";
 import Carregamento from "../Carregamento.jsx";
@@ -142,7 +151,7 @@ function Vinculos({ mestre, vinculadas, executar, ocupado, sala, usuarioId }) {
   return (
     <section className="cp-vinculos">
       <button disabled={ocupado} aria-expanded={aberto} onClick={escolher}>
-        {aberto ? "Concluir seleção" : mestre ? "＋ Gerenciar NPCs e monstros" : "Escolher minhas fichas"}
+        {aberto ? "Concluir seleção" : mestre ? <><Icone nome="mais" /> Gerenciar NPCs e monstros</> : "Escolher minhas fichas"}
       </button>
       {buscando && !aberto && <Carregamento compacto icone="fichas" mensagem="Buscando suas fichas…" />}
       {aberto && <div className="cp-painel">
@@ -195,17 +204,16 @@ function SaidaCampanha({ sala, mestre, usuarioId, voltar, ocupado }) {
         <h2 id="cp-saida-titulo">{titulo}?</h2>
         {mestre ? <>
           <p>Você vai excluir <strong>{sala.nome}</strong> para todos, incluindo o histórico, as rolagens salvas do mestre e os convites pendentes.</p>
-          <p>As fichas e os NPCs continuarão nas bibliotecas dos donos. A exclusão é permanente.</p>
+          <p>Fichas criadas nesta campanha serão excluídas permanentemente. Fichas e NPCs da biblioteca serão preservados.</p>
         </> : <>
-          <p>Suas fichas deixarão de aparecer em <strong>{sala.nome}</strong> e continuarão na sua biblioteca.</p>
+          <p>Suas fichas deixarão de aparecer em <strong>{sala.nome}</strong> até você voltar. As fichas da biblioteca serão preservadas.</p>
           <p>Para voltar, use o código da campanha ou peça outro convite ao mestre.</p>
         </>}
         {erro && <p role="alert">{erro}</p>}
         <div className="convites-acoes">
           <button disabled={enviando} onClick={() => janela.current.close()}>Cancelar</button>
-          <button className="cp-saida-confirmar" disabled={enviando} onClick={confirmar}>
-            {enviando ? "Aguarde…" : mestre ? "Excluir" : "Sair"}
-          </button>
+          {mestre ? <Segurar className="cp-saida-confirmar" disabled={enviando} confirmar={confirmar} /> :
+            <button className="cp-saida-confirmar" disabled={enviando} onClick={confirmar}>{enviando ? "Aguarde…" : "Sair"}</button>}
         </div>
       </dialog>
     </div>
@@ -216,6 +224,8 @@ export default function Salas({ sala, usuarioId, voltar }) {
   const mestre = Boolean(sala.convite);
   const { iniciarEdicao, resetarFicha } = useContext(FichaContext);
   const [editando, setEditando] = useState(false);
+  const [config, setConfig] = useState(null);
+  const [personagem, abrirPersonagemMesa] = useState(null);
   const [mesa, setMesa] = useState(null);
   const [erroMesa, setErroMesa] = useState("");
   const [busca, setBusca] = useState("");
@@ -226,9 +236,13 @@ export default function Salas({ sala, usuarioId, voltar }) {
   const atualizar = useCallback(async () => {
     const atual = ++sequencia.current;
     try {
-      const dados = await resultado(obterCliente().rpc("fichas_da_sala", { sala: sala.id }));
+      const [dados, modelo] = await Promise.all([
+        resultado(obterCliente().rpc("fichas_da_sala", { sala: sala.id })),
+        modeloDaSala(sala.id),
+      ]);
       if (atual === sequencia.current) {
         setErroMesa("");
+        setConfig(modelo);
         setMesa(dados);
       }
     } catch (e) {
@@ -268,25 +282,63 @@ export default function Salas({ sala, usuarioId, voltar }) {
 
   function editar(ficha) {
     executar(async () => {
+      if (ficha.dados.grupos) {
+        abrirPersonagemMesa({ ficha, rascunho: await abrirPersonagem(ficha) });
+        return;
+      }
       const [personagemImg, inventario] = await Promise.all([
         carregarFoto(ficha.foto), carregarInventario(ficha.dados.inventario),
       ]);
+      if (ficha.dados.modeloFicha) {
+        setEditando({ ...ficha.dados, id: ficha.id, caminhoFoto: ficha.foto, personagemImg, inventario });
+        return;
+      }
       iniciarEdicao({ ...ficha.dados, id: ficha.id, caminhoFoto: ficha.foto, personagemImg, inventario });
       setEditando(true);
     });
   }
 
-  function ajustar(ficha, campo, diferenca) {
+  function ajustar(ficha, campo, diferenca, tabelaId) {
     executar(async banco => {
+      if (ficha.dados.grupos) {
+        const instancia = structuredClone(instanciaDaMesa(ficha.dados));
+        const valores = instancia.grupos.status.find(t => t.id === tabelaId).valores;
+        valores[campo] = Math.max(0, Math.min(Number(valores[campo + "MAX"]), Number(valores[campo]) + diferenca));
+        await salvarPersonagem(sala.id, usuarioId, ficha, instancia);
+        return;
+      }
       const { versao, favoritar, arquivar, ...dados } = ficha.dados;
-      const valor = Math.max(0, Math.min(Number(dados.status[campo + "MAX"]), Number(dados.status[campo]) + diferenca));
-      const status = { ...dados.status, [campo]: valor };
+      const tabelas = dados.tabelas?.status;
+      const indice = tabelas?.findIndex(t => t.id === tabelaId) ?? 0;
+      if (indice < 0) return;
+      const anterior = indice === 0 ? dados.status : tabelas[indice].valores;
+      const valor = Math.max(0, Math.min(Number(anterior[campo + "MAX"]), Number(anterior[campo]) + diferenca));
+      const status = { ...anterior, [campo]: valor };
+      if (indice === 0) dados.status = status;
+      else dados.tabelas = { ...dados.tabelas, status: tabelas.map((t, i) =>
+        i === indice ? { ...t, valores: status } : t) };
       await resultado(banco.from("fichas").update({
-        dados: { ...dados, status }, versao: crypto.randomUUID(), atualizada_em: Date.now(),
+        dados, versao: crypto.randomUUID(), atualizada_em: Date.now(),
         favorita: favoritar, arquivada: arquivar,
       }).eq("id", ficha.id).eq("dono", usuarioId).eq("versao", versao).select("id").single());
     });
   }
+
+  if (personagem && config && !mestre) {
+    const atual = mesa.find(f => f.id === personagem.ficha?.id);
+    return <EditorModelo jogador inicial={config.modelo} rascunho={personagem.rascunho}
+      salvo={atual?.dados} voltar={() => abrirPersonagemMesa(null)}
+      gravarFicha={async instancia => {
+        await salvarPersonagem(sala.id, usuarioId, personagem.ficha, instancia);
+        await atualizar();
+        abrirPersonagemMesa(null);
+      }} />;
+  }
+
+  if (editando?.modeloFicha) return <EditorCopia ficha={editando} naMesa voltar={() => {
+    setEditando(false);
+    atualizar();
+  }} />;
 
   if (editando) return <FichaCriacao modoEdicao setFichaShow={() => {
     resetarFicha();
@@ -298,7 +350,7 @@ export default function Salas({ sala, usuarioId, voltar }) {
   const demais = mesa?.filter(f => !f.minha) ?? [];
   const jogadores = mestre ? demais : proprias;
   const npcs = proprias.filter(f => (f.dados.personagemInfos.nome || "").toLowerCase().includes(busca.trim().toLowerCase()));
-  const acoes = { editar, ajustar, ocupado };
+  const acoes = { editar, ajustar, ocupado, modelo: config?.modelo };
 
   return (
     <main className="cp">
@@ -312,6 +364,12 @@ export default function Salas({ sala, usuarioId, voltar }) {
         {mestre && <Convite sala={sala} />}
       </div>
       <div className="cp-mesa">
+        {config && <details className="cp-painel cp-apresentacao" open={!!config.introducao && !jogadores.length}>
+          <summary>Sistema {config.sistema} · {config.modelo.nome}</summary>
+          {config.introducao && <p>{config.introducao}</p>}
+          {config.regras && <><h3>Regras da mesa</h3><p>{config.regras}</p></>}
+          {!config.regras && !config.introducao && <p>As fichas desta campanha seguem o modelo definido pelo mestre.</p>}
+        </details>}
         {erro && <p className="cp-painel" role="alert">{erro}</p>}
         {erroMesa && <p className="cp-painel" role="alert">{erroMesa}</p>}
         {!mesa && !erroMesa && <Carregamento icone="mesa" mensagem="Buscando as fichas da mesa…" />}
@@ -319,11 +377,16 @@ export default function Salas({ sala, usuarioId, voltar }) {
           <>
             <section className="cp-coluna">
               <h2 className="cp-divisor">{mestre ? "Jogadores" : "Minhas fichas"} <span>{jogadores.length}</span></h2>
-              {!mestre && <Vinculos {...{ mestre, vinculadas: proprias, executar, ocupado, sala, usuarioId }} />}
-              {!jogadores.length && <p className="cp-painel">{mestre ? "Compartilhe o convite para reunir os jogadores." : "Escolha uma ficha para jogar nesta campanha."}</p>}
+              {!mestre && config && <button disabled={ocupado} onClick={() => abrirPersonagemMesa({})}>
+                <Icone nome="mais" /> Criar ficha na campanha
+              </button>}
+              {!mestre && !config && <Vinculos {...{ mestre, vinculadas: proprias, executar, ocupado, sala, usuarioId }} />}
+              {!jogadores.length && <p className="cp-painel">{mestre ? "Compartilhe o convite para reunir os jogadores." : config ? "Crie seu personagem usando o modelo da campanha." : "Escolha uma ficha para jogar nesta campanha."}</p>}
               {jogadores.map(f => <FichaMesa key={f.id} sala={sala.id} ficha={f} expansivel={mestre} {...acoes} />)}
             </section>
             <aside className="cp-coluna">
+              <PerfisMesa sala={sala.id} />
+              <ModeloSala key={sala.id} sala={sala.id} mestre={mestre} dados={config} atualizar={atualizar} />
               {mestre && (
                 <>
                   <Dados sala={sala.id} />
@@ -334,7 +397,7 @@ export default function Salas({ sala, usuarioId, voltar }) {
               {mestre ? (
                 <>
                   <Vinculos {...{ mestre, vinculadas: proprias, executar, ocupado, sala, usuarioId }} />
-                  {proprias.length > 0 && <input type="search" aria-label="Buscar NPC ou monstro" placeholder="Buscar por nome" value={busca} onChange={e => setBusca(e.target.value)} />}
+                  {proprias.length > 0 && <Busca titulo="Buscar NPC ou monstro" valor={busca} alterar={setBusca} />}
                   {!npcs.length && <p className="cp-painel">{proprias.length ? "Nenhum resultado." : "Adicione fichas da sua biblioteca. Só você poderá vê-las."}</p>}
                   {npcs.map(f => <FichaMesa key={f.id} ficha={f} expansivel npc {...acoes} />)}
                 </>
