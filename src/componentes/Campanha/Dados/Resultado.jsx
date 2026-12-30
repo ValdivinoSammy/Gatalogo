@@ -1,3 +1,4 @@
+import "./dados.css";
 import { useEffect, useRef, useState } from "react";
 import { desenhar, separarDados } from "./geometria.js";
 import { formula } from "./rolagens.js";

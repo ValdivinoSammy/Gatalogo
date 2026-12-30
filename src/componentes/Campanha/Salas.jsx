@@ -1,3 +1,5 @@
+import { abrirPeloBotao } from "../movimento.js";
+import Combate from "./Combate.jsx";
 import Segurar from "../Segurar.jsx";
 import Busca from "../Busca.jsx";
 import EditorCopia from "../Ficha/EditorCopia.jsx";
@@ -27,11 +29,11 @@ function Convite({ sala }) {
 
   async function enviar(evento) {
     evento.preventDefault();
-    const email = evento.currentTarget.elements.email.value.trim();
+    const usuario = evento.currentTarget.elements.usuario.value.trim().toLowerCase();
     setEnviando(true);
     setErro("");
     try {
-      await resultado(obterCliente().rpc("convidar_amigo", { sala: sala.id, email_destino: email }));
+      await resultado(obterCliente().rpc("convidar_amigo", { sala: sala.id, usuario_destino: usuario }));
       setEnviado(true);
     } catch (e) {
       setErro(mensagemBanco(e));
@@ -52,10 +54,10 @@ function Convite({ sala }) {
           setTexto("Selecione o código acima");
         }
       }}>{texto}</button>
-      <button onClick={() => {
+      <button onClick={e => {
         setErro("");
         setEnviado(false);
-        janela.current.showModal();
+        abrirPeloBotao(janela.current, e.currentTarget);
         janela.current.querySelector("input")?.focus();
       }}>Convidar amigo</button>
       <dialog className="convites-modal" ref={janela} aria-labelledby="titulo-convidar"
@@ -69,10 +71,11 @@ function Convite({ sala }) {
           <p role="status">Se a conta estiver confirmada e ainda não participar da campanha, o convite aparecerá no sino do jogador.</p>
           <button onClick={() => janela.current.close()}>Concluir</button>
         </> : <form onSubmit={enviar}>
-          <label htmlFor="convite-email">E-mail do jogador</label>
-          <input id="convite-email" type="email" name="email" maxLength={254} required
-            autoComplete="off" placeholder="nome@exemplo.com" disabled={enviando} />
-          <p>O convite chega pelo sino do Gatálogo.</p>
+          <label htmlFor="convite-usuario">Usuário do Gatálogo</label>
+          <input id="convite-usuario" type="text" name="usuario" maxLength={25} required
+            autoComplete="off" autoCapitalize="none" spellCheck={false} pattern="@?[A-Za-z0-9_]{3,24}"
+            title="Use o @ do jogador com 3 a 24 letras, números ou _." placeholder="@jogador" disabled={enviando} />
+          <p>Informe o @ do perfil. O convite chega pelo sino do Gatálogo.</p>
           {erro && <p role="alert">{erro}</p>}
           <button disabled={enviando}>{enviando ? "Enviando…" : "Enviar convite"}</button>
         </form>}
@@ -198,7 +201,7 @@ function SaidaCampanha({ sala, mestre, usuarioId, voltar, ocupado }) {
   return (
     <div className="cp-saida">
       <button className="cp-saida-abrir" disabled={ocupado || enviando}
-        onClick={() => { setErro(""); janela.current.showModal(); }}>{titulo}</button>
+        onClick={e => { setErro(""); abrirPeloBotao(janela.current, e.currentTarget); }}>{titulo}</button>
       <dialog ref={janela} className="convites-modal" aria-labelledby="cp-saida-titulo"
         onCancel={e => { if (enviando) e.preventDefault(); }}>
         <h2 id="cp-saida-titulo">{titulo}?</h2>
@@ -326,7 +329,7 @@ export default function Salas({ sala, usuarioId, voltar }) {
 
   if (personagem && config && !mestre) {
     const atual = mesa.find(f => f.id === personagem.ficha?.id);
-    return <EditorModelo jogador inicial={config.modelo} rascunho={personagem.rascunho}
+    return <EditorModelo jogador sistemaTeste={config.parametros} inicial={config.modelo} rascunho={personagem.rascunho}
       salvo={atual?.dados} voltar={() => abrirPersonagemMesa(null)}
       gravarFicha={async instancia => {
         await salvarPersonagem(sala.id, usuarioId, personagem.ficha, instancia);
@@ -350,7 +353,11 @@ export default function Salas({ sala, usuarioId, voltar }) {
   const demais = mesa?.filter(f => !f.minha) ?? [];
   const jogadores = mestre ? demais : proprias;
   const npcs = proprias.filter(f => (f.dados.personagemInfos.nome || "").toLowerCase().includes(busca.trim().toLowerCase()));
-  const acoes = { editar, ajustar, ocupado, modelo: config?.modelo };
+  function vincular(ficha, vinculos) {
+    executar(() => salvarPersonagem(sala.id, usuarioId, ficha, { ...instanciaDaMesa(ficha.dados), vinculos }));
+  }
+
+  const acoes = { atualizar, editar, ajustar, vincular, ocupado, modelo: config?.modelo, sistema:config?.parametros };
 
   return (
     <main className="cp">
@@ -371,6 +378,7 @@ export default function Salas({ sala, usuarioId, voltar }) {
           {!config.regras && !config.introducao && <p>As fichas desta campanha seguem o modelo definido pelo mestre.</p>}
         </details>}
         {erro && <p className="cp-painel" role="alert">{erro}</p>}
+        {config?.parametros && mesa && <Combate sala={sala.id} config={config} mesa={mesa} mestre={mestre} atualizar={atualizar}/>}
         {erroMesa && <p className="cp-painel" role="alert">{erroMesa}</p>}
         {!mesa && !erroMesa && <Carregamento icone="mesa" mensagem="Buscando as fichas da mesa…" />}
         {mesa && (
@@ -404,7 +412,7 @@ export default function Salas({ sala, usuarioId, voltar }) {
               ) : (
                 <>
                   {!demais.length && <p className="cp-painel">As fichas dos aliados aparecerão aqui.</p>}
-                  {demais.map(f => <FichaMesa key={f.id} ficha={f} aliado />)}
+                  {demais.map(f => <FichaMesa key={f.id} ficha={f} modelo={config?.modelo} aliado />)}
                 </>
               )}
               <SaidaCampanha {...{ sala, mestre, usuarioId, voltar, ocupado }} />

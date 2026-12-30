@@ -1,3 +1,4 @@
+import itemPadrao from "../../../../../assets/item.svg";
 import { totalItens } from "../../../../../services/fichaBase.js";
 import Icone from "../../../../Icone.jsx";
 import { useEffect, useRef, useState } from "react";
@@ -33,7 +34,7 @@ function EditorItem({ item, fechar, aplicar, peso, disponivel }) {
             <form onSubmit={salvar}>
                 <h2 id="titulo-item">Editar item</h2>
                 <div className="imagem-editor-item">
-                    <Foto arquivo={imagem ?? item.imagem} padrao={import.meta.env.BASE_URL + "Gato_semLogo.png"} alt="Prévia do item" />
+                    <Foto arquivo={imagem ?? item.imagem} padrao={itemPadrao} alt="Prévia do item" />
                     <button type="button" onClick={() => arquivo.current.click()}>
                         {imagem || item.imagem ? "Trocar imagem" : "Enviar imagem"}
                     </button>
@@ -105,7 +106,7 @@ function Inventario({ modelo, configurar, valores: inventario, setValores: setIn
                         <div className="card-atributo" key={item.id}>
                             <div className="card-atributo-superior card-img-inv">
                                 <button type="button" aria-label={"Editar " + item.nome} onClick={() => setEditando(item)} className="fs-0 btn-item-inv"><Icone nome="editar" tamanho={16} /></button>
-                                <Foto className="item-imagem" alt="Item" arquivo={item.imagem} padrao={import.meta.env.BASE_URL + "Gato_semLogo.png"} />
+                                <Foto className="item-imagem" alt="Item" arquivo={item.imagem} padrao={itemPadrao} />
                             </div>
                             <div className="atributos rolagem card-item-inferior">
                                 <p className="no-m">{item.nome}</p>

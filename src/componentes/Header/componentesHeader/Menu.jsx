@@ -1,56 +1,71 @@
-import { useContext, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import Foto from "../../Foto.jsx";
 import { MenuContext } from "../../../contexts/MenuContext";
 
 export default function Menu({ fecharMenu, usuario, imagem }) {
     const { setPerfilAberto, setConteudoAtual, selectedAtual, setselectedAtual, iconPerfil } = useContext(MenuContext);
-    
     const [fotoComErro, setFotoComErro] = useState(null);
     const foto = usuario?.user_metadata?.avatar_url || usuario?.user_metadata?.picture;
     const fotoPerfil = typeof foto === "string" && foto && foto !== fotoComErro ? foto : iconPerfil;
+    const nav = useRef(null);
 
-    function teste(e) {
-        setConteudoAtual(e);
+    useLayoutEffect(() => {
+        const grupo = nav.current;
+        function posicionar() {
+            const ativo = grupo.querySelector('[aria-current="page"]');
+            if (!ativo || !ativo.offsetWidth) {
+                grupo.style.removeProperty("--aba-largura");
+                return;
+            }
+            grupo.style.setProperty("--aba-x", ativo.offsetLeft + "px");
+            grupo.style.setProperty("--aba-y", ativo.offsetTop + ativo.offsetHeight - 3 + "px");
+            grupo.style.setProperty("--aba-largura", ativo.offsetWidth + "px");
+        }
+        posicionar();
+        const observador = new ResizeObserver(posicionar);
+        for (const item of grupo.children) observador.observe(item);
+        return () => observador.disconnect();
+    }, [selectedAtual]);
+
+    function navegar(pagina) {
+        setConteudoAtual(pagina);
+        setselectedAtual(["Campanhas", "Fichas"].includes(pagina) ? "RPG" : pagina);
         fecharMenu();
     }
 
     return (
-        <ul className='list-ul fs-0' >
-            <div className="list-li">
+        <div className="list-ul fs-0">
+            <nav className="list-li" aria-label="Principal" ref={nav}>
                 <h2 className="menu-title">MENU</h2>
-                <li onClick={() => { setConteudoAtual("Inicio"); setselectedAtual("Inicio"); fecharMenu()}} className={selectedAtual === "Inicio" ? 'item-list selected': 'item-list' } key={1}>Inicio</li>
-                <select defaultValue="" onChange={e=> {teste(e.target.value); e.target.value = ""; setselectedAtual("RPG") }} className={selectedAtual === "RPG" ? 'item-list redit-select selected rpg': 'item-list redit-select rpg' } key={2}>
+                <button type="button" className="item-list" aria-current={selectedAtual === "Inicio" ? "page" : undefined}
+                    onClick={() => navegar("Inicio")}>Início</button>
+                <select defaultValue="" className="item-list redit-select rpg" aria-label="RPG"
+                    aria-current={selectedAtual === "RPG" ? "page" : undefined}
+                    onChange={e => { navegar(e.target.value); e.target.value = ""; }}>
                     <option value="" disabled hidden>RPG</option>
-                    <option value={"Fichas"}>Fichas</option>
-                    <option value={"Campanhas"}>Campanhas</option>
+                    <option value="Fichas">Fichas</option>
+                    <option value="Campanhas">Campanhas</option>
                 </select>
-                <select defaultValue="" onChange={e=> {teste(e.target.value); e.target.value = ""; setselectedAtual("Ferramentas") }} className={selectedAtual === "Ferramentas" ? 'item-list redit-select selected': 'item-list redit-select' } key={3} >
-                    <option value="" disabled hidden>Ferramentas</option>
-                    <option value={"Sistema"}>Sistema</option>
-                </select>
-            </div>
-            <div className='item-list perfil'>
-                <button
-                    type="button"
-                    className={usuario ? 'conta-atalho conta-atalho-avatar' : 'conta-atalho'}
-                    aria-label={usuario ? 'Minha conta' : undefined}
+                <button type="button" className="item-list" aria-current={selectedAtual === "Sistema" ? "page" : undefined}
+                    onClick={() => navegar("Sistema")}>Sistema</button>
+                <button type="button" className="item-list" aria-current={selectedAtual === "Modelos" ? "page" : undefined}
+                    onClick={() => navegar("Modelos")}>Modelos de Fichas</button>
+            </nav>
+            <div className="item-list perfil">
+                <button type="button" className={usuario ? "conta-atalho conta-atalho-avatar" : "conta-atalho"}
+                    aria-label={usuario ? "Minha conta" : undefined}
                     aria-haspopup={usuario ? "dialog" : undefined}
                     aria-current={selectedAtual === "Conta" ? "page" : undefined}
                     onClick={() => {
-                        if (usuario) {
-                            setPerfilAberto(true);
-                        } else {
-                            setConteudoAtual("Conta");
-                            setselectedAtual("Conta");
-                        }
+                        if (!usuario) return navegar("Conta");
+                        setPerfilAberto(true);
                         fecharMenu();
-                    }}
-                >
+                    }}>
                     {usuario ? (
                         <Foto className="img-icon" arquivo={imagem} padrao={fotoPerfil} alt="" onError={() => setFotoComErro(foto)} />
                     ) : "Conta"}
                 </button>
             </div>
-        </ul>
-    )
+        </div>
+    );
 }

@@ -1,3 +1,6 @@
+import itemPadrao from "../../assets/item.svg";
+import { ativo, pessoais, visiveis } from "../Sistema/motor.js";
+import { Testes } from "../Sistema/Testes.jsx";
 import SalvarCopia from "./SalvarCopia.jsx";
 import { lerTabelas, secoes } from "../../services/tabelasFicha.js";
 import { SeletorTabelas } from "../Ficha/compsFicha/compsFichaCriação/Tabelas.jsx";
@@ -19,7 +22,7 @@ export function Retrato({ caminho, item = false }) {
     return () => { ativo = false; };
   }, [caminho]);
   return <Foto arquivo={foto?.caminho === caminho ? foto?.arquivo : null}
-    className="cp-retrato" alt="" padrao={item ? import.meta.env.BASE_URL + "Gato_semLogo.png" : undefined} />;
+    className="cp-retrato" alt="" padrao={item ? itemPadrao : undefined} />;
 }
 
 function useTabelaMesa(dados, tipo) {
@@ -51,28 +54,28 @@ function Detalhes({ dados, status, recursos, modelo }) {
   return (
     <div className="cp-detalhes">
       <dl className="cp-numeros">
-        <div><dt>Idade</dt><dd>{info.idade}</dd></div>
+        {ativo(modelo,"pessoal") && <div><dt>Idade</dt><dd>{info.idade}</dd></div>}
         {info.exp != null && <div><dt>Nível / EXP</dt><dd>{info.exp}</dd></div>}
         {status.DEF != null && <div><dt>Defesa</dt><dd>{status.DEF}</dd></div>}
         {status.MOV != null && <div><dt>Movimento</dt><dd>{status.MOV} m</dd></div>}
       </dl>
-      {modelo && <Campos campos={modelo.campos} respostas={dados.respostas} />}
-      <Campos campos={recursos.regras.campos} respostas={recursos.respostas} />
+      {modelo && <Campos campos={pessoais(modelo)} respostas={dados.respostas} />}
+      {ativo(modelo,"status") && <Campos campos={recursos.regras.campos} respostas={recursos.respostas} />}
       {info.descri && <p className="cp-historia">{info.descri}</p>}
-      <h3 className="cp-divisor">Atributos</h3>
+      {ativo(modelo,"atributos") && <><h3 className="cp-divisor">Atributos</h3>
       {atributos.seletor}
       <dl className="cp-numeros cp-atributos">
         {atributos.valores.map((a, i) => <div key={i}><dt>{a.nome}</dt><dd>{a.valor}</dd></div>)}
       </dl>
-      <Campos campos={atributos.regras.campos} respostas={atributos.respostas} />
-      {(maestrias.regras.campos?.length || maestrias.seletor || maestrias.valores.length > 0) && <>
+      <Campos campos={atributos.regras.campos} respostas={atributos.respostas} /></>}
+      {ativo(modelo,"myMaster") && (maestrias.regras.campos?.length || maestrias.seletor || maestrias.valores.length > 0) && <>
         <h3 className="cp-divisor">Maestrias</h3>
         {maestrias.seletor}
         <Campos campos={maestrias.regras.campos} respostas={maestrias.respostas} />
         <ListaMaestrias key={maestrias.id} itens={maestrias.valores} filtro={filtros[maestrias.id]}
           filtrar={valor => setFiltros(prev => ({ ...prev, [maestrias.id]: valor }))} />
       </>}
-      <h3 className="cp-divisor">Inventário <span>{inventario.length}</span></h3>
+      {ativo(modelo,"inventario") && <><h3 className="cp-divisor">Inventário <span>{inventario.length}</span></h3>
       {mochila.seletor}
       <Campos campos={mochila.regras.campos} respostas={mochila.respostas} />
       {!inventario.length ? <p>Inventário vazio.</p> : <>
@@ -80,13 +83,14 @@ function Detalhes({ dados, status, recursos, modelo }) {
           {inventario.map(item => (
             <div key={item.id}>
               <Retrato caminho={item.caminhoImagem} item />
-              <div><b>{item.nome}</b><br />{item.quantidade} un.{mochila.regras.peso && " · Peso " + item.peso}</div>
+              <div><b>{item.nome}{item.equipado && ativo(modelo,"equipamentos") ? " · Equipado" : ""}</b><br />{item.quantidade} un.{mochila.regras.peso && " · Peso " + item.peso}</div>
             </div>
           ))}
         </div>
         {mochila.regras.peso && <p>Peso total · {Number(peso.toFixed(2))}</p>}
       </>}
-      {modelo?.abas.map(aba => <section key={aba.id}>
+      </>}
+      {modelo && visiveis(modelo).map(aba => <section key={aba.id}>
         <h3 className="cp-divisor">{aba.nome}</h3>
         {dados.registros[aba.id]?.length ? dados.registros[aba.id].map((linha,i) =>
           <Campos key={linha.id ?? i} campos={aba.campos} respostas={linha} />) : <p>Sem registros.</p>}
@@ -95,7 +99,7 @@ function Detalhes({ dados, status, recursos, modelo }) {
   );
 }
 
-export function FichaMesa({ sala, modelo, ficha, aliado, expansivel, npc, ajustar, editar, ocupado }) {
+export function FichaMesa({ sala, atualizar, sistema, modelo, ficha, aliado, expansivel, npc, ajustar, vincular, editar, ocupado }) {
   const [expandida, setExpandida] = useState(!expansivel);
   const recursos = useTabelaMesa(ficha.dados, "status");
   const info = ficha.dados.personagemInfos;
@@ -106,7 +110,7 @@ export function FichaMesa({ sala, modelo, ficha, aliado, expansivel, npc, ajusta
   const titulo = (
     <>
       {!aliado && <Retrato caminho={ficha.foto} />}
-      <span className="cp-identidade"><strong>{info.nome}</strong>{!npc && info.cr}</span>
+      <span className="cp-identidade"><strong>{info.nome || "Personagem"}</strong>{!npc && info.cr}</span>
       {jogador && (
         <span className="cp-jogador">
           <Retrato caminho={jogador.foto} />
@@ -126,8 +130,8 @@ export function FichaMesa({ sala, modelo, ficha, aliado, expansivel, npc, ajusta
       {(!npc || expandida) && (
         <div className="cp-barras">
           {npc && <p>{info.cr}</p>}
-          {!aliado && recursos.seletor}
-          {barras.map(({ id: campo, nome, cor }) => (
+          {!aliado && (npc || ativo(modelo,"status")) && recursos.seletor}
+          {(npc || ativo(modelo,"status")) && barras.map(({ id: campo, nome, cor }) => (
             <BarraProgresso key={campo} titulo={nome} cor={cor} campo={campo} status={recursos.valores} ocupado={ocupado}
               aoAjustar={ficha.minha ? delta => ajustar(ficha, campo, delta, recursos.id) : undefined} />
           ))}
@@ -137,8 +141,14 @@ export function FichaMesa({ sala, modelo, ficha, aliado, expansivel, npc, ajusta
           )}
         </div>
       )}
-      {expandida && !aliado && <Detalhes recursos={recursos} modelo={ficha.dados.grupos ? modelo : ficha.dados.modeloFicha} dados={ficha.dados} status={recursos.valores} />}
-      {expandida && sala && !npc && !aliado && (ficha.minha || expansivel) && (
+      {expandida && !aliado && (
+        <Testes sistema={sala && sistema && !npc && ficha.dados.grupos && {...sistema, modelo}}
+          instancia={ficha.dados} atualizar={ficha.minha ? atualizar : null} sala={sala} personagem={ficha.id}
+          salvando={ocupado} vincular={ficha.minha ? escolhas => vincular(ficha, escolhas) : null}>
+          <Detalhes recursos={recursos} modelo={ficha.dados.grupos ? modelo : ficha.dados.modeloFicha} dados={ficha.dados} status={recursos.valores} />
+        </Testes>
+      )}
+      {expandida && sala && ativo(modelo,"dados") && !npc && !aliado && (ficha.minha || expansivel) && (
         <Dados sala={sala} ficha={ficha.id} leitura={!ficha.minha} />
       )}
     </article>

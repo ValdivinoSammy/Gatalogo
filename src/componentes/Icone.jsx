@@ -1,4 +1,5 @@
 const caminhos = {
+    dado: "M12 2 21 7v10l-9 5-9-5V7zM12 2v5L3 17h18L12 7M3 7h18M3 7l9 15 9-15",
     mais: "M5 12h14M12 5v14",
     menos: "M5 12h14",
     excluir: "M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7",

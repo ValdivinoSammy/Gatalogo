@@ -4,15 +4,18 @@ const reduzir = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function abrirPeloBotao(janela, botao) {
   const origem = botao.getBoundingClientRect();
+  janela.dataset.origem = "botao";
   janela.showModal();
   if (reduzir()) return;
+  const previa = janela.classList.contains("mt-previa");
   const destino = janela.getBoundingClientRect();
   const x = origem.x + origem.width / 2 - destino.x - destino.width / 2;
   const y = origem.y + origem.height / 2 - destino.y - destino.height / 2;
+  const escala = previa ? .72 : .35;
   janela.animate([
-    { opacity: 0, transform: "translate(" + x + "px," + y + "px) scale(.25)" },
+    { opacity: 0, transform: "translate(" + x * (1 - escala) + "px," + y * (1 - escala) + "px) scale(" + escala + ")" },
     { opacity: 1, transform: "translate(0,0) scale(1)" },
-  ], { duration: 250, easing: "cubic-bezier(.2,.8,.25,1)" });
+  ], { duration: previa ? 340 : 250, easing: "cubic-bezier(.2,.8,.25,1)" });
 }
 
 // Mede a seleção antes da pintura, inclusive quando as abas quebram linha.

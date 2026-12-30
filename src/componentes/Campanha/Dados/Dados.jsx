@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { mensagemBanco } from "../../../services/banco.js";
 import { excluirBuild, formula, limite, listarBuilds, rolar, salvarBuild, tipos } from "./rolagens.js";
 import Resultado from "./Resultado.jsx";
-import "./dados.css";
 
 const silhuetas = {
   4: "M16 2 30 28H2Z",

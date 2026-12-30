@@ -1,3 +1,4 @@
+import { abrirPeloBotao } from "../movimento.js";
 import { useRef, useState } from "react";
 import CartaoPerfil from "../Conta/CartaoPerfil.jsx";
 import Foto from "../Foto.jsx";
@@ -11,12 +12,12 @@ export default function PerfisMesa({ sala }) {
   const [perfil, setPerfil] = useState(null);
   const [erro, setErro] = useState("");
 
-  async function abrir() {
+  async function abrir(e) {
     const atual = ++consulta.current;
     setErro("");
     setPerfil(null);
     setPessoas(null);
-    janela.current.showModal();
+    abrirPeloBotao(janela.current, e.currentTarget);
     try {
       const lista = await resultado(obterCliente().rpc("perfis_da_mesa", { sala }));
       if (atual !== consulta.current) return;

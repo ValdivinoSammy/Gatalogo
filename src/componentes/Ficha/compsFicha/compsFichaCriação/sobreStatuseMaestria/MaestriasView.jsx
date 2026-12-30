@@ -1,11 +1,14 @@
 import { useDeslize } from "../../../../movimento.js";
 import Busca from "../../../../Busca.jsx";
-import { useState } from "react";
+import { ContextoTestes } from "../../../../Sistema/ContextoTestes.js";
+import { Fragment, useContext, useState } from "react";
 import { filtrarMaestrias } from "../../../../../services/fichaBase.js";
 import Icone from "../../../../Icone.jsx";
 import "./editMaestrias.css";
 
 export default function ListaMaestrias({ itens, alterar, remover, filtro, filtrar, modelo }) {
+    const painel = useContext(ContextoTestes);
+    const testes = !modelo && painel?.controle(itens[0]) ? painel : null;
     const deslize = useDeslize();
     const [local, setLocal] = useState({});
     const { busca = "", comBonus = false } = filtro ?? local;
@@ -28,20 +31,40 @@ export default function ListaMaestrias({ itens, alterar, remover, filtro, filtra
                     <button aria-pressed={comBonus} onClick={() => setComBonus(true)}>Com bônus</button>
                 </div>}
             </div>
+            {testes && <div className="orientacao-maestria">
+                {testes.ajuda}
+                {testes.editando && <small>Salve a ficha para rolar na campanha.</small>}
+            </div>}
             {!filtradas.length && <p role="status">Nenhuma maestria encontrada.</p>}
-            {filtradas.map(m => (
-                <div className="maestria-linha" key={m.id}>
-                    {remover ? <input aria-label="Nome da maestria" maxLength={40} placeholder="Nome da maestria"
-                        value={m.nome} onChange={e => alterar(m.id, "nome", e.target.value)} /> : <span>{m.nome}</span>}
-                    {!modelo && (alterar ? <input type="number"
-                        onFocus={() => setEmEdicao(m.id)} onBlur={() => setEmEdicao(null)} aria-label={"Bônus de " + m.nome} value={m.bonus}
-                        onChange={e => alterar(m.id, "bonus", e.target.value)} />
-                        : <strong>{Number(m.bonus) > 0 && "+"}{m.bonus}</strong>)}
-                    {remover && <button aria-label={"Remover maestria " + m.nome} onClick={() => remover(m.id)}>
-                        <Icone nome="menos" />
-                    </button>}
-                </div>
-            ))}
+            {filtradas.map(m => {
+                const teste = testes?.controle(m);
+                return (
+                    <Fragment key={m.id}>
+                    <div className="maestria-linha">
+                        {remover ? <input aria-label="Nome da maestria" maxLength={40} placeholder="Nome da maestria"
+                            value={m.nome} onChange={e => alterar(m.id, "nome", e.target.value)} /> : <span>{m.nome}</span>}
+                        {teste?.atributo && (teste.escolher ?
+                            <select className="atributo-teste" aria-label={"Atributo de " + m.nome}
+                                disabled={teste.ocupado} value={teste.atributo.id} onChange={e => teste.escolher(e.target.value)}>
+                                {teste.atributos.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}
+                            </select> : <span className="atributo-teste">{teste.atributo.nome}</span>)}
+                        {!modelo && (alterar ? <input type="number"
+                            onFocus={() => setEmEdicao(m.id)} onBlur={() => setEmEdicao(null)} aria-label={"Bônus de " + m.nome} value={m.bonus}
+                            onChange={e => alterar(m.id, "bonus", e.target.value)} />
+                            : <strong>{Number(m.bonus) > 0 && "+"}{m.bonus}</strong>)}
+                        {teste?.jogar && <button type="button" className="dado-maestria" disabled={teste.ocupado}
+                            aria-label={"Rolar " + m.nome} title={"Rolar " + m.nome} onClick={teste.jogar}>
+                            <Icone nome="dado" tamanho={21}/>
+                        </button>}
+                        {teste?.iniciativa && <small>Ver combate</small>}
+                        {remover && <button aria-label={"Remover maestria " + m.nome} onClick={() => remover(m.id)}>
+                            <Icone nome="menos" />
+                        </button>}
+                    </div>
+                    {teste?.erro && <small role="alert">{teste.erro}</small>}
+                    </Fragment>
+                );
+            })}
         </div>
     );
 }

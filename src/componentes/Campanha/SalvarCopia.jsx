@@ -1,3 +1,4 @@
+import { abrirPeloBotao } from "../movimento.js";
 import { useContext, useRef, useState } from "react";
 import { FichaContext } from "../../contexts/FichaContext.jsx";
 
@@ -20,9 +21,9 @@ export default function SalvarCopia({ sala, ficha, modelo, ocupado }) {
   }
 
   return <>
-    <button className="cp-claro" disabled={ocupado || salvando} onClick={() => {
+    <button className="cp-claro" disabled={ocupado || salvando} onClick={e => {
       mudar("");
-      janela.current.showModal();
+      abrirPeloBotao(janela.current, e.currentTarget);
     }}>Salvar em Minhas Fichas</button>
     {estado === "salva" && <p role="status">Cópia salva em Minhas Fichas.</p>}
     <dialog className="convites-modal" ref={janela} aria-label="Salvar em Minhas Fichas"

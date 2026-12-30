@@ -8,7 +8,7 @@ function CardConteudo(props) {
         let SA = "";
         if (CA === "Inicio") SA = "Inicio";
         else if (CA === "Fichas" || CA === "Campanhas") SA = "RPG";
-        else if (CA === "Sistema") SA = "Ferramentas";
+        else if (CA === "Sistema") SA = "Sistema";
         setselectedAtual(SA);
     }
 

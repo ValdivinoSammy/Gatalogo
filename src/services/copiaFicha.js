@@ -8,8 +8,8 @@ export function dadosDaCopia(instancia, modelo) {
   return {
     ...salvarTabelas(grupos),
     personagemInfos: { nome: nomePersonagem, idade, descri },
-    modeloFicha: { nome, livre, campos, abas },
-    respostas, registros,
+    modeloFicha: { nome, livre, campos, abas, ativos: modelo.ativos },
+    respostas, registros, vinculos: instancia.vinculos,
   };
 }
 
@@ -18,6 +18,7 @@ export function abrirCopia(ficha) {
     personagem: { ...ficha.personagemInfos, foto: ficha.personagemImg },
     grupos: abrirTabelas(ficha),
     respostas: ficha.respostas,
+    vinculos: ficha.vinculos,
     registros: ficha.registros,
   };
 }

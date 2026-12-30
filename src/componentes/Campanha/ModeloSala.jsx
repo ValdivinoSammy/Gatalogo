@@ -1,3 +1,4 @@
+import { abrirPeloBotao } from "../movimento.js";
 import { lazy, Suspense, useRef, useState } from "react";
 import { secoes } from "../../services/tabelasFicha.js";
 import { definirVisibilidade, listarModelos, vincularModelo } from "../../services/modelosBanco.js";
@@ -57,10 +58,10 @@ export default function ModeloSala({ sala, mestre, dados, atualizar }) {
         } finally { bloquear(false); }
     }
 
-    async function abrir() {
+    async function abrir(e) {
         avisar("");
         abrirPrevia(true);
-        dialogo.current.showModal();
+        abrirPeloBotao(dialogo.current, e.currentTarget);
         if (!dados && mestre) {
             listar(null);
             selecionar("");

@@ -11,7 +11,7 @@ export default function Atributos({ modelo, configurar, valores: atributos, setV
                 <h2>Atributos</h2>
                 {configurar && <div className="base-opcoes">
                     <label>Quantidade
-                        <select value={atributos.length} onChange={e => setAtributos(atributosPadrao(Number(e.target.value), atributos))}>
+                        <select value={atributos.length} onChange={e => setAtributos(atributosPadrao(Number(e.target.value), atributos).map(a => modelo && !a.id ? { ...a, id: crypto.randomUUID() } : a))}>
                             {Array.from({ length: MAX_ATRIBUTOS - MIN_ATRIBUTOS + 1 }, (_, i) =>
                                 <option key={i}>{i + MIN_ATRIBUTOS}</option>)}
                         </select>

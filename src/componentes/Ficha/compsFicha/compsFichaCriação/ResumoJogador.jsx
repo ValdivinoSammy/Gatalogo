@@ -1,18 +1,27 @@
+import { useContext } from "react";
+import { ContextoTestes } from "../../../Sistema/ContextoTestes.js";
 import { filtrarMaestrias } from "../../../../services/fichaBase.js";
 import BarraProgresso from "../../../BarraDeProgresso/BarraProgresso.jsx";
 import Icone from "../../../Icone.jsx";
 
 function Bonus({ itens }) {
+    const painel = useContext(ContextoTestes);
     const minhas = filtrarMaestrias(itens, "", true);
     if (!minhas.length) return <p className="maestria-vazia">Nenhuma maestria com bônus nesta tabela.</p>;
     return (
         <dl className="resumo-bonus">
-            {minhas.map(m => (
-                <div key={m.id}>
-                    <dt>{m.nome || "Maestria sem nome"}</dt>
-                    <dd>{Number(m.bonus) > 0 && "+"}{Number(m.bonus)}</dd>
-                </div>
-            ))}
+            {minhas.map(m => {
+                const teste = painel?.controle(m);
+                return (
+                    <div key={m.id}>
+                        <dt>{teste?.jogar ? <button type="button" className="atalho-maestria" disabled={teste.ocupado}
+                            onClick={teste.jogar} title={teste.atributo?.nome} aria-label={"Rolar rapidamente " + m.nome}>
+                            <Icone nome="dado" tamanho={16}/>{m.nome}
+                        </button> : m.nome || "Maestria sem nome"}{teste?.erro && <small>{teste.erro}</small>}</dt>
+                        <dd>{Number(m.bonus) > 0 && "+"}{Number(m.bonus)}</dd>
+                    </div>
+                );
+            })}
         </dl>
     );
 }
@@ -44,7 +53,7 @@ function Recursos({ tabela }) {
     );
 }
 
-export default function ResumoJogador({ grupos, ativas, setAtivas, abrir }) {
+export default function ResumoJogador({ grupos, ativas, setAtivas, abrir, secoes = ["myMaster", "status"] }) {
     function editar(evento, tipo) {
         const abas = evento.currentTarget.closest(".ficha-base").querySelector(".ficha-abas");
         abrir(tipo);
@@ -53,7 +62,7 @@ export default function ResumoJogador({ grupos, ativas, setAtivas, abrir }) {
 
     return (
         <div className="resumo-jogador">
-            {["myMaster", "status"].map(tipo => {
+            {secoes.map(tipo => {
                 const tabelas = grupos[tipo];
                 const tabela = tabelas.find(t => t.id === ativas[tipo]) ?? tabelas[0];
                 const maestrias = tipo === "myMaster";

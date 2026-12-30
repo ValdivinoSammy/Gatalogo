@@ -47,8 +47,10 @@ function App() {
   function concluirLogin(novaSessao) {
     setPerfilAberto(false);
     setSessao(novaSessao);
-    setConteudoAtual("Inicio");
-    setselectedAtual("Inicio");
+    if (!["Sistema","Modelos"].includes(conteudoAtual)) {
+      setConteudoAtual("Inicio");
+      setselectedAtual("Inicio");
+    }
   }
 
   return (
@@ -67,10 +69,11 @@ function App() {
       {conteudoAtual === "Campanhas" && (carregandoSessao
         ? <Carregamento icone="campanhas" mensagem="Buscando suas campanhas…" />
         : <Campanha key={"campanha-" + usuarioId} usuarioId={usuarioId} />)}
-      {conteudoAtual === "Sistema" && (
+      {["Sistema","Modelos"].includes(conteudoAtual) && (
         <Suspense fallback={<Carregamento icone="fichas" mensagem="Abrindo modelos…" />}>
           {carregandoSessao ? <Carregamento icone="perfil" mensagem="Verificando sua sessão…" />
-            : <Sistemas key={usuarioId ?? "local"} dono={usuarioId} />}
+            : !usuarioId ? <Conta aoEntrar={concluirLogin} />
+            : <Sistemas key={usuarioId + conteudoAtual} tipo={conteudoAtual === "Modelos" ? "modelo" : "sistema"} sair={() => { setConteudoAtual("Inicio"); setselectedAtual("Inicio"); }} />}
         </Suspense>
       )}
       {(perfilAberto || conteudoAtual === "Conta") && <Conta key={"conta-" + usuarioId} voltar={perfilAberto ? () => setPerfilAberto(false) : undefined} perfil={perfilAtual} aoSalvar={setPerfil} sessao={sessao} carregando={carregandoSessao} aoEntrar={concluirLogin} />}

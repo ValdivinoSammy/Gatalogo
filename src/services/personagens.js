@@ -2,8 +2,8 @@ import { obterCliente } from "./auth.js";
 import { carregarFoto, carregarInventario, enviarFoto, removerFoto, resultado } from "./banco.js";
 import { instanciarModelo } from "./modelos.js";
 
-export function instanciaDaMesa({ personagemInfos, grupos, respostas, registros }) {
-  return { personagem: personagemInfos, grupos, respostas, registros };
+export function instanciaDaMesa({ personagemInfos, grupos, respostas, registros, vinculos }) {
+  return { personagem: personagemInfos, grupos, respostas, registros, vinculos };
 }
 
 export async function abrirPersonagem(ficha) {

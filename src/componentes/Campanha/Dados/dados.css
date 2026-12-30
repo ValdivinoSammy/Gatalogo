@@ -101,8 +101,6 @@
 .dados-log {
     max-height: 58dvh;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--cor-borda-hover) transparent;
     padding-right: 6px;
 }
 .dados-log article { padding: 15px 0; }

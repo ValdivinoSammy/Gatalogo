@@ -121,3 +121,54 @@ body .busca-animada:is(:focus-within,[data-preenchida=true]) input[type=search] 
   .esqueleto span, .foto-pendente { animation: luz-esqueleto 1.6s linear infinite; }
   @keyframes luz-esqueleto { from { background-position:100% 0; } to { background-position:0 0; } }
 }
+
+/* A rolagem vertical continua disponível pelo teclado, toque e roda do mouse. */
+body :is(dialog, textarea, .perfil-bio ul, .cp-vinculos .cp-painel, .dados-log,
+         .dados-detalhe > div, .card-edit-status, .st-portal section) {
+  scrollbar-width: none;
+}
+body :is(dialog, textarea, .perfil-bio ul, .cp-vinculos .cp-painel, .dados-log,
+         .dados-detalhe > div, .card-edit-status, .st-portal section)::-webkit-scrollbar {
+  width: 0;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :is(.atributos-box,.sessao-options) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--cor-texto) var(--cor-fundo-secundario);
+  }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  dialog[open]::backdrop { animation: surgir-conteudo .22s ease-out; }
+  dialog[open]:not([data-origem]) { animation: abrir-dialogo .24s cubic-bezier(.2,.8,.25,1); }
+  @keyframes abrir-dialogo {
+    from { opacity:0; translate:0 10px; scale:.96; }
+  }
+
+  .st-etapa, .st-cards, .st > .st-pilha > article, .ms-editor > .pb-folha,
+  .ms-editor > .ficha-card-create, .cp-form, .nc-form, .cp-detalhes,
+  .ms-editor .base-secao, .ms-registro, .perfil-bio details[open] ul,
+  .st details[open] > :not(summary), .dados-detalhe[open] > div {
+    animation: revelar-painel .23s ease-out;
+  }
+  @keyframes revelar-painel {
+    from { opacity:0; translate:0 5px; }
+  }
+  :where(.st,.cp,.ms-editor,.st-portal,dialog) button:not(:disabled,.segurar,.st-card,.cp-cartao,.tema-atalho) {
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease,
+      box-shadow .18s ease, scale .14s ease;
+  }
+  :where(.st,.cp,.ms-editor,.st-portal,dialog) button:not(:disabled,.segurar):active {
+    scale:.975;
+  }
+  :is(.st,.cp,.ms-editor) :is(summary, .ms-marca) { transition:color .18s ease, background-color .18s ease; }
+  :is(.st,.cp,.ms-editor) summary:hover { color:var(--cor-texto); }
+  @supports (transition-behavior:allow-discrete) {
+    dialog:not([open]) {
+      opacity:0;
+      scale:.98;
+      transition:opacity .14s, scale .14s, overlay .14s allow-discrete, display .14s allow-discrete;
+      pointer-events:none;
+    }
+  }
+}
