@@ -1,3 +1,4 @@
+import Termo from "../Sistema/Termo.jsx";
 import { abrirPeloBotao, useDeslize } from "../movimento.js";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { obterCliente } from "../../services/auth.js";
@@ -80,10 +81,10 @@ export default function NovaCampanha({ abrir, voltar }) {
         {modelo && <div className="nc-resumo">
           <h3>{modelo.nome}</h3>
           {(!modelo.ativos || modelo.ativos.includes("atributos")) && <p>{modelo.grupos.atributos[0].valores.map(a => a.nome).join(" · ")}</p>}
-          <p>{modelo.livre ? "Jogadores podem criar tabelas próprias." : "O mestre define as tabelas."}</p>
+          <p>{modelo.livre ? <>Jogadores podem criar <Termo tema="tabelas" passo="proprias" texto="tabelas próprias"/>.</> : <>O <strong>mestre</strong> define as tabelas.</>}</p>
           <button type="button" className="cp-claro" onClick={e => { mostrar(true); abrirPeloBotao(janela.current, e.currentTarget); }}>Ver prévia da ficha</button>
         </div>}
-        <p>A campanha usa uma cópia fixa do modelo. Você poderá controlar a visibilidade das tabelas durante a sessão.</p>
+        <p>A campanha usa uma <strong>cópia do modelo</strong>. Você controla a <Termo tema="tabelas" passo="visibilidade" texto="visibilidade das tabelas"/> durante a sessão.</p>
         {erro && <p role="alert">{erro}</p>}
         <button disabled={!modelo || ocupado}>{ocupado ? "Criando…" : "Criar campanha"}</button>
       </section>

@@ -1,3 +1,4 @@
+import { prepararSistema } from "./motor.js";
 import { capaValida } from "./capa.js";
 import Ajuda from "./Ajuda.jsx";
 import Mecanicas from "./Mecanicas.jsx";
@@ -24,15 +25,15 @@ function Catalogo({ lista, aba, abrir, destino }) {
     const [curtidos, marcar] = useState(false);
     const [pagina, ir] = useState(0);
     const encontrados = lista.filter(i=>(!curtidos || i.curtido) && (!categoria || i.categorias.includes(categoria))
-        && (i.nome+" @"+(i.autor??"")).toLowerCase().includes(busca.toLowerCase().trim()));
+        && (i.nome+" @"+(i.autor??"")+" "+i.categorias.join(" ")).toLowerCase().includes(busca.toLowerCase().trim()));
     if (aba !== "meus") encontrados.sort((a,b)=>(ordem==="data"?0:b[ordem]-a[ordem]) || b.data.localeCompare(a.data));
     const paginas = Math.max(1,Math.ceil(encontrados.length/12));
     const atual = Math.min(paginas-1,pagina);
     return <>
         <div className="st-filtros" onChange={()=>ir(0)}>
-            <input type="search" aria-label="Buscar" placeholder="Nome ou @criador" value={busca} onChange={e=>buscar(e.target.value)}/>
+            <input type="search" aria-label="Buscar" placeholder="Nome, @criador ou tag" value={busca} onChange={e=>buscar(e.target.value)}/>
             <select aria-label="Categoria" value={categoria} onChange={e=>filtrar(e.target.value)}>
-                <option value="">Todas as categorias</option>{categorias.map(c=><option key={c}>{c}</option>)}
+                <option value="">Todas as categorias</option>{[...new Set([...categorias,...lista.flatMap(i=>i.categorias)])].map(c=><option key={c}>{c}</option>)}
             </select>
             {aba!=="meus" && <>
                 <select aria-label="Ordenação" value={ordem} onChange={e=>ordenar(e.target.value)}>
@@ -86,7 +87,7 @@ function Obra({ item, voltar, editar, acao, importar, destino, sistemas, ocupado
             {escolher && <div className="st-acoes"><button onClick={()=>importar(nova("sistema"))}>Novo sistema</button>
                 {sistemas.map(s=><button key={s.id} onClick={()=>confirmar(s)}>{s.nome}</button>)}</div>}
             {substituir && <div className="st-acoes">
-                <p>Substituir a ficha de {substituir.nome}? Revise as regras e os vínculos antes de salvar.</p>
+                <p>Substituir a ficha de <strong>{substituir.nome}</strong>? Confira o que muda ao <Ajuda termo tema="catalogo" passo="importar" texto="importar somente a ficha"/>. Revise as regras e os vínculos antes de salvar.</p>
                 <button onClick={()=>confirmar(null)}>Cancelar</button>
                 <button onClick={()=>importar(substituir)}>Continuar</button>
             </div>}
@@ -107,14 +108,14 @@ function Obra({ item, voltar, editar, acao, importar, destino, sistemas, ocupado
     </div>;
 }
 
-export default function Sistemas({ tipo, sair }) {
+export default function Sistemas({ tipo, sair, comunidade, navegar }) {
     const [lista, listar] = useState(undefined);
     const [sucesso, informar] = useState("");
     const [entrada, revelar] = useState(false);
     const [falha, falhar] = useState(false);
     const [erro, avisar] = useState("");
     const [ocupado, bloquear] = useState(false);
-    const [aba, ir] = useState("meus");
+    const [aba, ir] = useState(comunidade ? "sistema" : "meus");
     const [obra, ver] = useState(null);
     const [editor, editar] = useState(null);
     const [destino, escolher] = useState(null);
@@ -156,7 +157,7 @@ export default function Sistemas({ tipo, sair }) {
             const novo=alvo ? {...alvo,modelo:copia,vinculos:{},mecanica:{...alvo.mecanica,iniciativa:""},origem}
                 : {...obra,modelo:copia,origem,id:crypto.randomUUID(),versao:undefined,visibilidade:"privado",curtidas:0,curtido:false,importacoes:0};
             if (!obra.meu) await api("importar",{id:obra.id,codigo:obra.codigo});
-            editar(novo); ver(null); escolher(null); ir("meus");
+            editar(novo); ver(null); escolher(null); ir(comunidade ? "sistema" : "meus");
         });
     }
     if (falha) return <main className="st"><div className="st-bloco">
@@ -176,41 +177,41 @@ export default function Sistemas({ tipo, sair }) {
     const meus=lista.filter(i=>i.meu && i.tipo===tipo);
     const sistemas=lista.filter(i=>i.meu && i.tipo==="sistema");
     const modelos=tipo==="modelo";
-    const primeiro=!modelos && !meus.length && !destino;
+    const primeiro=!comunidade && !modelos && !meus.length && !destino;
     const abas=destino ? {meus:"Meus modelos",modelo:"Modelos de fichas",sistema:"Sistemas públicos"} :
-        modelos ? {meus:"Meus modelos",modelo:"Modelos públicos"} : {meus:"Meus sistemas",sistema:"Sistemas públicos",modelo:"Modelos de fichas"};
+        comunidade ? {sistema:"Sistemas",modelo:"Modelos de fichas"} : {meus:"Meus sistemas",modelo:"Meus modelos de fichas"};
     return <main className={entrada ? "st st-chegada" : "st"} onAnimationEnd={e=>{if(e.animationName==="st-revelar") revelar(false);}}>
         {erro && <p className="st-aviso" role="alert">{erro}</p>}
         {editor ? <Construtor inicial={editor} aplicar={!!editor.origem} ocupado={ocupado}
             voltar={()=>{editar(null);avisar("");}}
             importar={item=>{escolher(item);editar(null);ir("meus");}}
-            salvar={item=>executar(async()=>{await api("salvar",item); listar(await api("listar"));editar(null);ir("meus");informar(item.nome+" salvo"+(item.tipo!==tipo?" em Sistema → Meus sistemas.":"."));})}/>
+            salvar={item=>executar(async()=>{await api("salvar",prepararSistema(item)); listar(await api("listar"));editar(null);if(comunidade && item.tipo==="sistema") return navegar("Sistema");ir(comunidade ? item.tipo : "meus");informar(item.nome+" salvo"+(item.tipo!==tipo?" em Sistema → Meus sistemas.":"."));})}/>
         : obra ? <Obra {...{item:obra,executar,acao,importar,destino,sistemas,ocupado}}
             editar={item=>{ver(null);editar(item);}} voltar={()=>{ver(null);avisar("");}}/>
         : <div className="st-pilha">
             {sucesso && <p className="st-aviso" role="status">{sucesso}</p>}
             <header className="ms-capa">
-                <h1>{destino?"Importar ficha":modelos?"Modelos de Fichas":"Sistemas"}</h1>
-                <p>{destino?"A nova ficha substituirá a estrutura e os vínculos neste rascunho.":modelos?
+                <h1>{destino?"Importar ficha":comunidade?"Comunidade":modelos?"Modelos de Fichas":"Sistemas"}</h1>
+                <p>{destino?<>A nova ficha <strong>substituirá a estrutura e os vínculos</strong> neste rascunho.</>:comunidade?"Descubra criações da comunidade. Importe um sistema completo ou aproveite só a ficha.":modelos?
                     "Desenvolva modelos de ficha para seus sistemas ou compartilhe suas criações com a comunidade.":
                     "Crie as regras do seu universo ou comece com um sistema da comunidade."}</p>
                 <div className="st-acoes">
-                    {destino ? <button onClick={()=>{editar(destino);escolher(null);ir("meus");}}>Voltar ao sistema</button> :
-                    <><button onClick={()=>editar(nova(tipo))}><Icone nome="mais"/> {modelos?"Criar modelo":"Criar sistema"}</button>
-                        {!modelos && <button className="ms-secundario" onClick={()=>ir("sistema")}>Importar sistema</button>}
+                    {destino ? <button onClick={()=>{editar(destino);escolher(null);ir(comunidade ? "sistema" : "meus");}}>Voltar ao sistema</button> :
+                    !comunidade && <><button onClick={()=>editar(nova(tipo))}><Icone nome="mais"/> {modelos?"Criar modelo":"Criar sistema"}</button>
+                        <button className="ms-secundario" onClick={()=>navegar("Comunidade")}>{modelos?"Explorar a comunidade":"Importar sistema"}</button>
                     </>}
-                    <Ajuda tema={destino || aba!=="meus" ? "catalogo" : modelos ? "modelos" : "inicio"}/>
+                    <Ajuda tema={destino || comunidade ? "catalogo" : modelos ? "modelos" : "inicio"}/>
                 </div>
             </header>
             <Moderacao abrir={abrir} atualizar={async()=>listar(await api("listar"))}/>
-            {!primeiro && <nav className="ficha-abas" ref={nav}>{Object.entries(abas).map(([id,n])=>
-                <button key={id} aria-pressed={id===aba} onClick={()=>ir(id)}>{n}</button>)}</nav>}
+            <nav className="ficha-abas" ref={nav}>{Object.entries(abas).map(([id,n])=>
+                <button key={id} aria-pressed={comunidade || destino ? id===aba : (id==="modelo")===modelos} onClick={()=>comunidade || destino ? ir(id) : navegar(id==="modelo"?"Modelos":"Sistema")}>{n}</button>)}</nav>
             {aba!=="meus" && <form className="st-acoes" onSubmit={e=>{e.preventDefault();abrir(e.target.codigo.value.trim());}}>
                 <input name="codigo" placeholder="Código de importação" aria-label="Código de importação" required/>
                 <button disabled={ocupado}>Abrir por código</button>
             </form>}
             {(!primeiro || aba!=="meus") && <>
-                <h2>{abas[aba]}</h2>
+                <h2>{!destino && modelos ? abas.modelo : abas[aba]}</h2>
                 <Catalogo key={aba} {...{aba,destino}} abrir={i=>abrir(i.codigo)}
                     lista={aba==="meus" ? destino ? lista.filter(i=>i.meu && i.tipo==="modelo") : meus : lista.filter(i=>i.tipo===aba && i.visibilidade==="publico")}/>
             </>}

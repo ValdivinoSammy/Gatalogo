@@ -1,3 +1,5 @@
+import Ajuda from "../Sistema/Ajuda.jsx";
+import Ordem from "./Ordem.jsx";
 import { useState } from "react";
 import Resultado from "./Dados/Resultado.jsx";
 import { obterCliente } from "../../services/auth.js";
@@ -13,13 +15,13 @@ export default function Combate({ sala, config, mesa, mestre, atualizar }) {
     const c = config.combate;
     const m = config.parametros.mecanica;
     const iniciada = c.rodada>0;
-    const candidatos = mesa.filter(f=>(mestre || f.minha) && !c.lista.some(i=>i.id===f.id));
+    const candidatos = mesa.filter(f=>f.dados.grupos && (mestre || f.minha) && !c.lista.some(i=>i.id===f.id));
     const atributos = ativo(config.modelo,"atributos") ? config.modelo.grupos.atributos[0].valores : [];
     function atributoDe(id) {
         const salvo = mesa.find(f => f.id === id)?.dados.vinculos?.[m.iniciativa];
         return escolhas[id] ?? atributos.find(a => a.id === salvo)?.id ?? atributos[0]?.id;
     }
-    async function comando(nome, alvo=null) {
+    async function comando(nome, alvo=null, dados=null) {
         avisar(""); bloquear(true);
         try {
             const banco = obterCliente();
@@ -27,11 +29,12 @@ export default function Combate({ sala, config, mesa, mestre, atualizar }) {
                 await resultado(banco.rpc("campanha_sistema",{titulo:"",descricao:"",obra:config.origem,atualizar:sala}));
             } else {
                 const res = await resultado(banco.rpc("controlar_combate",{
-                    sala,comando:nome,alvo,revisao:c.revisao,atributo:atributoDe(alvo)??null,
+                    sala,comando:nome,alvo,revisao:c.revisao,atributo:nome==="rolar" ? atributoDe(alvo)??null : dados ? JSON.stringify(dados) : null,
                 }));
                 if (nome==="rolar") mostrar(res);
             }
             await atualizar();
+            return true;
         } catch(e) { avisar(e.message); }
         finally { bloquear(false); }
     }
@@ -44,14 +47,13 @@ export default function Combate({ sala, config, mesa, mestre, atualizar }) {
             {cap.exemplo && <blockquote>{cap.exemplo}</blockquote>}
         </details>)}
         {m.combate && <details open={iniciada || undefined}>
-            <summary>{iniciada?"Rodada "+c.rodada+" · Turno "+c.turno:"Painel de combate"}</summary>
+            <summary>{iniciada?"Rodada "+c.rodada+(c.turno&&!m.soRodadas?" · Turno "+c.turno:""):"Painel de combate"}</summary>
             <fieldset disabled={ocupado} className="st-pilha">
-                {c.lista.map((i,n)=><div className="st-acoes" key={i.id}>
-                    <b>{c.atual===i.id?"→ ":""}{n+1}. {i.nome}</b><span>{i.valor}</span>
-                    {!iniciada && mestre && <button onClick={()=>comando("limpar",i.id)}>Liberar</button>}
-                </div>)}
-                {!iniciada && m.iniciativa && candidatos.map(f=><div key={f.id} className="st-acoes">
-                    {!config.parametros.vinculos[m.iniciativa] && atributos.length>0 && !(mestre && f.minha) &&
+                {!m.soRodadas && <small>Entenda a <Ajuda termo tema="Combate" passo="iniciativa" texto="iniciativa"/> e a ordem dos turnos.</small>}
+                {!m.soRodadas && <Ordem {...{mestre,c,m,mesa,comando}}/>}
+                {iniciada && !mestre && m.finalizar && c.minhaVez && <button data-tom="sucesso" onClick={()=>comando("avancar")}>Finalizar meu turno</button>}
+                {!iniciada && !m.soRodadas && m.iniciativa && candidatos.map(f=><div key={f.id} className="st-acoes">
+                    {m.iniciativa!=="livre" && !atributos.some(a=>a.id===m.iniciativa) && !config.parametros.vinculos[m.iniciativa] && atributos.length>0 && !(mestre && f.minha) &&
                         <select aria-label="Atributo para iniciativa" value={atributoDe(f.id)} onChange={e=>definir({...escolhas,[f.id]:e.target.value})}>
                             {atributos.map(a=><option key={a.id} value={a.id}>{a.nome}</option>)}
                         </select>}
@@ -59,10 +61,10 @@ export default function Combate({ sala, config, mesa, mestre, atualizar }) {
                 </div>)}
                 {mestre && <div className="st-acoes">
                     {iniciada ? <>
-                        <button disabled={c.rodada===1 && c.turno===1} onClick={()=>comando("voltar")}>Turno anterior</button>
-                        <button onClick={()=>comando("avancar")}>Próximo turno</button>
+                        <button disabled={!c.desfazer} onClick={()=>comando("voltar")}>Desfazer avanço</button>
+                        {!m.soRodadas && c.lista.length>0 && <button onClick={()=>comando("avancar")}>Próximo turno</button>}
                         {!c.lista.length && <button onClick={()=>comando("proxima")}>Próxima rodada</button>}
-                        <button className="cp-claro" onClick={()=>comando("encerrar")}>Encerrar combate</button>
+                        <button data-tom="perigo" onClick={()=>comando("encerrar")}>Encerrar combate</button>
                     </> : <>
                         <button onClick={()=>comando("iniciar")}>Iniciar combate</button>
                         {c.lista.length>0 && <button onClick={()=>comando("limpar")}>Limpar iniciativas</button>}

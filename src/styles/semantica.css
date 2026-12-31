@@ -1,0 +1,83 @@
+:root {
+    --perigo: #84112b;
+    --sucesso: #064d35;
+    --aviso: #792800;
+    --ouro: #583900;
+    --info: #123e87;
+    --neutro: #413850;
+    --titulo: #391754;
+    --acento-perigo: #fa3759;
+    --acento-sucesso: #00be76;
+    --acento-aviso: #ff7020;
+    --acento-ouro: #ffbd00;
+    --acento-info: #378aff;
+    --acento-neutro: #8c78ad;
+}
+:root:not([data-tema="escuro"]) {
+    --cor-erro: var(--perigo);
+}
+[data-tema="escuro"] {
+    --perigo: #ff9eaf;
+    --sucesso: #8ce3bc;
+    --aviso: #ffb981;
+    --ouro: #f8d77b;
+    --info: #a8cfff;
+    --neutro: #cbc2d9;
+    --titulo: #e6ceff;
+}
+button {
+    --tinta: var(--perigo);
+    --acento: var(--acento-perigo);
+}
+[data-tom="aviso"] {
+    --tinta: var(--aviso);
+    --acento: var(--acento-aviso);
+}
+[data-tom="ouro"] {
+    --tinta: var(--ouro);
+    --acento: var(--acento-ouro);
+}
+[data-tom="sucesso"] {
+    --tinta: var(--sucesso);
+    --acento: var(--acento-sucesso);
+}
+:is([data-tom="info"], .guia-abrir, button[aria-label^="Editar "]) {
+    --tinta: var(--info);
+    --acento: var(--acento-info);
+}
+[data-tom="neutro"] {
+    --tinta: var(--neutro);
+    --acento: var(--acento-neutro);
+}
+:root:not([data-tema="escuro"]) button {
+    --fundo-acao: color-mix(in srgb, var(--acento) 23%, white);
+    --borda-acao: color-mix(in srgb, var(--acento) 55%, var(--tinta));
+    --hover-acao: color-mix(in srgb, var(--acento) 35%, white);
+}
+body
+    button:is(
+        [data-tom],
+        .segurar,
+        .cp-saida-abrir,
+        .ms-remover,
+        .guia-abrir,
+        [aria-label^="Editar "],
+        [aria-label^="Excluir "],
+        [aria-label^="Remover "]
+    ) {
+    color: var(--tinta) !important;
+    background-color: var(--fundo-acao, color-mix(in srgb, var(--tinta) 9%, var(--cor-fundo-secundario))) !important;
+    border: 1px solid var(--borda-acao, color-mix(in srgb, var(--tinta) 45%, transparent)) !important;
+}
+body button:is([data-tom], .segurar, .cp-saida-abrir, .ms-remover, .guia-abrir):hover:not(:disabled) {
+    background-color: var(--hover-acao, color-mix(in srgb, var(--tinta) 17%, var(--cor-fundo-secundario))) !important;
+}
+body :is(.st, .cp, .editor-ficha, .ficha-card-lateral) :is(h1, h2, h3) {
+    color: var(--titulo);
+}
+body :is(.st, .cp, .editor-ficha) [role="alert"] {
+    color: var(--perigo);
+}
+.btn-new-ficha button + button {
+    margin-top: 6px;
+}

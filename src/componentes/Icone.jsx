@@ -1,4 +1,7 @@
 const caminhos = {
+    equilibrio: "M12 3v17m-5 1h10M3 7l9-2 9 2M5 7l-3 7h6L5 7m14 0-3 7h6l-3-7M2 14q3 5 6 0m8 0q3 5 6 0",
+    nivel: "M4 15l8-7 8 7M4 20l8-7 8 7M12 2v2",
+    regra: "M12 2l9 10-9 10L3 12zM12 7v10m-4-5h8",
     dado: "M12 2 21 7v10l-9 5-9-5V7zM12 2v5L3 17h18L12 7M3 7h18M3 7l9 15 9-15",
     mais: "M5 12h14M12 5v14",
     menos: "M5 12h14",

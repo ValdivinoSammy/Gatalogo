@@ -1,3 +1,4 @@
+import Ajuda from "../../Sistema/Ajuda.jsx";
 import "./dados.css";
 import { useEffect, useRef, useState } from "react";
 import { desenhar, separarDados } from "./geometria.js";
@@ -24,7 +25,7 @@ export function Detalhamento({ resultado, historico = false }) {
           {!historico && <small>{bonus ? (total - bonus) + modificador : "Soma dos dados"}</small>}
         </div>
         <div className="dados-maior">
-          <span>Maior dado</span>
+          <span>{historico ? "Maior dado" : <Ajuda tema="rolagens" termo passo="maior" texto="Maior dado"/>}</span>
           <strong>{maior + bonus}</strong>
           <small>{tipos} · {maior}{modificador}{vencedores.length > 1 && " (empate)"}</small>
         </div>

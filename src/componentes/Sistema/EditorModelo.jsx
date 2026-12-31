@@ -10,7 +10,7 @@ import ResumoJogador from "../Ficha/compsFicha/compsFichaCriação/ResumoJogador
 import Descricao from "../Ficha/compsFicha/compsFichaCriação/Descricao.jsx";
 import { useRef, useState } from "react";
 import { abasFixas } from "../../services/tabelasFicha.js";
-import { campoNovo, instanciarModelo, validarModelo } from "../../services/modelos.js";
+import { campoNovo, instanciarModelo, validarModelo, nomeMaestrias } from "../../services/modelos.js";
 import Foto from "../Foto.jsx";
 import Icone from "../Icone.jsx";
 import Atributos from "../Ficha/compsFicha/compsFichaCriação/sobreAtributos/Atributos.jsx";
@@ -23,7 +23,7 @@ import { AbaPersonalizada, CamposModelo, Respostas } from "./CamposModelo.jsx";
 
 const editores = { atributos: Atributos, myMaster: Maestrias, inventario: Inventario };
 
-function Identidade({ modelo, instancia, atualizar }) {
+function Identidade({ salvo, modelo, instancia, atualizar }) {
     const { personagem } = instancia;
     function mudar(chave, valor) {
         atualizar({ personagem: { ...personagem, [chave]: valor } });
@@ -38,13 +38,13 @@ function Identidade({ modelo, instancia, atualizar }) {
             <div className="ms-identidade">
             <label>Nome<input maxLength={30} value={personagem.nome} onChange={e => mudar("nome", e.target.value)} /></label>
             {ativo(modelo,"pessoal") && <label>Idade<input type="number" min={0} value={personagem.idade} onChange={e => mudar("idade", e.target.value)} /></label>}
-            <Respostas campos={pessoais(modelo)} valores={instancia.respostas} atualizar={respostas => atualizar({ respostas })}/>
+            <Respostas efeitos salvo={salvo?.respostas} campos={pessoais(modelo)} valores={instancia.respostas} atualizar={respostas => atualizar({ respostas })}/>
             </div>
         </>
     );
 }
 
-function Secao({ equipamentos, livre, tipo, grupo, substituir, previa, atual, selecionar, filtro, filtrar }) {
+function Secao({ titulo, equipamentos, livre, tipo, grupo, substituir, previa, atual, selecionar, filtro, filtrar }) {
     const tabela = grupo.find(t => t.id === atual) ?? grupo[0];
     const Editor = editores[tipo];
     const [edicao, setEdicao] = useState(null);
@@ -80,7 +80,7 @@ function Secao({ equipamentos, livre, tipo, grupo, substituir, previa, atual, se
     const campos = tabela.regras.campos ?? [];
     return (
         <>
-            {(!previa || livre || grupo.length>1) && <Tabelas tipo={tipo} tabelas={grupo} atual={tabela} selecionar={selecionar}
+            {(!previa || livre || grupo.length>1) && <Tabelas titulo={titulo} tipo={tipo} tabelas={grupo} atual={tabela} selecionar={selecionar}
                 livre={livre} configurar={!previa} substituir={substituir} />}
             {!previa && tabela !== grupo[0] && <label className="ms-marca">
                 <input type="checkbox" checked={!!tabela.oculta} onChange={e => mudar({ oculta: e.target.checked })} />
@@ -91,7 +91,7 @@ function Secao({ equipamentos, livre, tipo, grupo, substituir, previa, atual, se
             }}>{preencher ? "Editar estrutura da tabela" : "Preencher tabela"}</button>}
             <section className="base-secao" key={tabela.id}>
                 {tipo === "status" ? <BarrasModelo tabela={tabela} mudar={mudarRecursos} previa={preencher} />
-                    : <Editor modelo={!preencher} configurar={!preencher}
+                    : <Editor titulo={titulo} modelo={!preencher} configurar={!preencher}
                         valores={tabela.valores} regras={tabela.regras} setRegras={setRegras}
                         filtro={filtro[tabela.id]} filtrar={valor => filtrar({ ...filtro, [tabela.id]: valor })}
                         setValores={valor => mudar({ valores: typeof valor === "function" ? valor(tabela.valores) : valor })} />}
@@ -99,7 +99,7 @@ function Secao({ equipamentos, livre, tipo, grupo, substituir, previa, atual, se
                     <label className="ms-marca" key={item.id}><input type="checkbox" checked={!!item.equipado}
                         onChange={e => mudar({ valores: tabela.valores.map(i => i === item ? { ...i, equipado: e.target.checked } : i) })} />
                         Equipar · {item.nome}</label>)}
-                {preencher ? <Respostas campos={campos} valores={tabela.respostas ?? {}}
+                {preencher ? <Respostas efeitos={tipo==="status" && tabela===grupo[0]} campos={campos} valores={tabela.respostas ?? {}}
                     atualizar={respostas => mudar({ respostas })} /> :
                     <section className="ms-extras">
                         <h3>Campos adicionais</h3>
@@ -117,7 +117,8 @@ export default function EditorModelo({ integrado, sistemaTeste, inicial, salvar,
     const [modelo, setModelo] = useState(inicial);
     const [instancia, setInstancia] = useState(() => rascunho ?? (jogador ? instanciarModelo(inicial) : null));
     const [selecionada, setTipo] = useState("atributos");
-    const abas = [...Object.entries(abasFixas).filter(([id]) => id === "descri" || ativo(modelo,id)), ...visiveis(modelo).map(t => [t.id,t.nome || "Nova aba"])];
+    const nomeAba = nomeMaestrias(modelo);
+    const abas = [...Object.entries({...abasFixas, myMaster:nomeAba}).filter(([id]) => id === "descri" || ativo(modelo,id)), ...visiveis(modelo).map(t => [t.id,t.nome || "Nova aba"])];
     const tipo = abas.some(([id]) => id === selecionada) ? selecionada : abas[0][0];
     const [ativas, setAtivas] = useState({});
     const [filtros, setFiltros] = useState({});
@@ -207,7 +208,7 @@ export default function EditorModelo({ integrado, sistemaTeste, inicial, salvar,
                 <button disabled={salvando} className="editor-voltar" onClick={() => alterado ? confirmar("sair") : voltar()}>
                     <Icone nome="voltar" /> {gravarFicha ? destino : jogador ? "Fechar" : integrado ? "Voltar" : "Modelos"}
                 </button>
-                <h1>{gravarFicha ? (rascunho ? "Editar ficha" : "Criar ficha") : previa ? "Prévia do jogador" : "Editor de modelo"}</h1>
+                <h1>{gravarFicha ? ((salvo || (biblioteca && rascunho)) ? "Editar ficha" : "Criar ficha") : previa ? "Prévia do jogador" : "Editor de modelo"}</h1>
             </div>
             <div inert={salvando} className="ms-comandos">
                 {gravarFicha ? <>
@@ -224,9 +225,9 @@ export default function EditorModelo({ integrado, sistemaTeste, inicial, salvar,
             </div>
             {!previa && modelo.ativos && <details className="st-modulos">
                 <summary>Módulos da ficha</summary>
-                <p>Nome, foto e descrição ficam sempre disponíveis. Desmarcar um módulo preserva seus campos.</p>
+                <p>Nome, foto e descrição ficam sempre disponíveis. Desmarcar um módulo <strong>preserva seus campos</strong>.</p>
                 <div className="pb-lista">
-                    {Object.entries({ ...modulos, ...Object.fromEntries(modelo.abas.map(a => [a.id, a.nome || "Nova aba"])) })
+                    {Object.entries({ ...modulos, myMaster:nomeAba, ...Object.fromEntries(modelo.abas.map(a => [a.id, a.nome || "Nova aba"])) })
                         .filter(([id]) => !modulos[id] || !["habilidades","notas","magias","condicoes","resistencias","moedas","companheiros","reputacao","talentos","missoes"].includes(id) || modelo.abas.some(a=>a.id===id))
                         .map(([id,nome]) => <label key={id} className="ms-marca">
                             <input type="checkbox" checked={ativo(modelo,id)} disabled={id==="equipamentos" && !ativo(modelo,"inventario")}
@@ -245,19 +246,19 @@ export default function EditorModelo({ integrado, sistemaTeste, inicial, salvar,
             {aviso && <p className="ms-aviso" role="alert">Confira os atributos de {aviso.nome}.
                 {aviso.regras.maxAtributo == null ? " O mínimo é 0." : " Use valores entre 0 e " + aviso.regras.maxAtributo + "."}</p>}
             {mensagem && <p role="status" className="ms-aviso">{mensagem}</p>}
-            <Testes sistema={previa && sistemaTeste && {...sistemaTeste, modelo}} instancia={instancia}
+            <Testes salvo={salvo} sistema={previa && sistemaTeste && {...sistemaTeste, modelo}} instancia={instancia}
                 simular={gravarFicha ? null : atualizar} editando={!!gravarFicha} salvando={salvando}
                 vincular={vinculos => atualizar({ vinculos })}>
             <div inert={salvando} key={previa ? "previa" : "editor"} className={previa && modelo.ativos ? "pb-folha" : "ficha-card-create"}>
                 <aside className={previa && modelo.ativos ? undefined : "ms-lateral"}>
                     {previa ? <>
-                        <Identidade modelo={modelo} instancia={instancia} atualizar={atualizar} />
+                        <Identidade salvo={salvo} modelo={modelo} instancia={instancia} atualizar={atualizar} />
 
                     </> : <>
                         <h2>Personagem</h2>
-                        <p>O jogador pode preencher os campos que desejar. A descrição tem uma aba própria.</p>
+                        <p>O jogador pode preencher <strong>os campos que desejar</strong>. A descrição tem uma aba própria.</p>
                         <h3>Campos opcionais</h3>
-                        <CamposModelo campos={modelo.campos} sugestoes={[[ "Classe" ], ["Raça"], ["Nível", "numero"], ["Experiência", "numero"]]}
+                        <CamposModelo pessoais campos={modelo.campos} sugestoes={[[ "Classe" ], ["Raça"], ["Nível", "numero"], ["Experiência", "numero"]]}
                             atualizar={campos => mudar({ campos })} />
                     </>}
                 </aside>
@@ -267,18 +268,24 @@ export default function EditorModelo({ integrado, sistemaTeste, inicial, salvar,
                             <button key={id} aria-pressed={tipo === id} onClick={() => setTipo(id)}>{nome}</button>)}
                         {!previa && <button onClick={adicionarAba}><Icone nome="mais" /> Aba</button>}
                     </nav>
-                    {!previa && tipo !== "descri" && <Ajuda tema={aba ? "campos" : tipo} texto={aba ? "Como criar campos?" : "Entenda esta aba"}/>}
+                    {!previa && tipo==="myMaster" && <label className="ms-nome-maestrias">
+                        Nome da aba
+                        <input maxLength={32} placeholder="Maestrias" value={modelo.nomeMaestrias ?? "Maestrias"}
+                            onChange={e=>mudar({nomeMaestrias:e.target.value})}
+                            onBlur={()=>{if(modelo.nomeMaestrias!=null && modelo.nomeMaestrias!==nomeAba) mudar({nomeMaestrias:nomeAba})}}/>
+                    </label>}
+                    {!previa && tipo !== "descri" && <Ajuda nomeAba={nomeAba} tema={aba ? "campos" : tipo} texto={aba ? "Como criar campos?" : "Entenda esta aba"}/>}
                     {tipo === "descri" ? (
                         <Descricao texto={instancia?.personagem.descri}
                             alterar={previa ? descri => atualizar({ personagem: { ...instancia.personagem, descri } }) : undefined} />
                     ) : aba ? <AbaPersonalizada aba={aba} instancia={instancia} atualizar={atualizar}
                         excluir={() => confirmar("aba")}
                         mudar={dados => mudar({ abas: modelo.abas.map(a => a === aba ? { ...a, ...dados } : a) })} /> :
-                        <Secao equipamentos={modelo.ativos?.includes("equipamentos")} livre={previa && !!modelo.livre} key={tipo} tipo={tipo} grupo={grupos[tipo]} previa={previa}
+                        <Secao titulo={tipo==="myMaster"?nomeAba:undefined} equipamentos={modelo.ativos?.includes("equipamentos")} livre={previa && !!modelo.livre} key={tipo} tipo={tipo} grupo={grupos[tipo]} previa={previa}
                             filtro={filtros} filtrar={setFiltros} atual={ativas[tipo]}
                             selecionar={id => setAtivas({ ...ativas, [tipo]: id })}
                             substituir={lista => (previa ? atualizar : mudar)({ grupos: { ...grupos, [tipo]: lista } })} />}
-                    {previa && <ResumoJogador secoes={["myMaster","status"].filter(id=>ativo(modelo,id))} grupos={grupos} ativas={ativas} setAtivas={setAtivas} abrir={setTipo} />}
+                    {previa && <ResumoJogador nomeAba={nomeAba} secoes={["myMaster","status"].filter(id=>ativo(modelo,id))} grupos={grupos} ativas={ativas} setAtivas={setAtivas} abrir={setTipo} />}
                 </div>
             </div>
             </Testes>

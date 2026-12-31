@@ -19,7 +19,7 @@ export function SeletorTabelas({ tabelas, atual, selecionar, titulo, menu }) {
     );
 }
 
-export default function Tabelas({ tipo, tabelas, atual, selecionar, configurar, livre = false, substituir }) {
+export default function Tabelas({ tipo, titulo = secoes[tipo], tabelas, atual, selecionar, configurar, livre = false, substituir }) {
     const janela = useRef(null);
     const [acao, setAcao] = useState("");
     const [nome, setNome] = useState("");
@@ -74,7 +74,7 @@ export default function Tabelas({ tipo, tabelas, atual, selecionar, configurar, 
 
     return (
         <div className="tabelas-ficha">
-            <SeletorTabelas tabelas={tabelas} atual={atual} selecionar={selecionar} titulo={secoes[tipo]}
+            <SeletorTabelas tabelas={tabelas} atual={atual} selecionar={selecionar} titulo={titulo}
                 menu={(configurar || livre) && (
                     <button type="button" aria-label={"Gerenciar tabela " + atual.nome} title="Gerenciar tabela"
                         className="tabela-menu" aria-haspopup="dialog" onClick={e => abrir("Gerenciar", e.currentTarget)}>
@@ -90,7 +90,7 @@ export default function Tabelas({ tipo, tabelas, atual, selecionar, configurar, 
                 <dialog ref={janela} className="tabela-dialogo" aria-labelledby="tabela-titulo">
                     <form onSubmit={confirmar}>
                         <h3 id="tabela-titulo">{acao} tabela</h3>
-                        <p>{secoes[tipo]}{acao !== "Adicionar" && " · " + atual.nome}</p>
+                        <p>{titulo}{acao !== "Adicionar" && " · " + atual.nome}</p>
                         {acao === "Gerenciar" ? <>
                             {(gerenciar ? ["Renomear", "Duplicar"] : ["Duplicar"]).map(op => (
                                 <button key={op} type="button" onClick={() => abrir(op)}>{op}</button>
@@ -104,7 +104,7 @@ export default function Tabelas({ tipo, tabelas, atual, selecionar, configurar, 
                                 onClick={() => abrir("Excluir")}>Excluir</button>
                             </>}
                         </> : acao === "Excluir" ?
-                            <p>Todo o conteúdo desta tabela será removido da ficha. Essa ação é permanente.</p> :
+                            <p>Todo o conteúdo desta tabela será removido da ficha. Essa ação é <strong>permanente</strong>.</p> :
                             <label>Nome da tabela
                                 <input autoFocus required maxLength={40} value={nome}
                                     onChange={e => { setErro(""); setNome(e.target.value); }} />

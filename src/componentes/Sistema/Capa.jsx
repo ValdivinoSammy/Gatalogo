@@ -3,7 +3,7 @@ import Icone from "../Icone.jsx";
 import { capaValida, prepararCapa } from "./capa.js";
 import "./capa.css";
 
-export default function Capa({ valor, alterar, processando, bloquear }) {
+export default function Capa({ titulo, valor, alterar, processando, bloquear }) {
     const arquivo = useRef(null);
     const [arrastando, destacar] = useState(false);
     const [erro, avisar] = useState("");
@@ -24,7 +24,7 @@ export default function Capa({ valor, alterar, processando, bloquear }) {
     }
 
     return <div className="st-envio" role="group" aria-label="Capa">
-        <span>Capa <small>(opcional)</small></span>
+        <span>{titulo}</span>
         <input hidden type="file" ref={arquivo} accept="image/jpeg,image/png,image/webp"
             aria-label="Arquivo da capa" onChange={e => {
                 selecionar(e.target.files);
@@ -37,15 +37,13 @@ export default function Capa({ valor, alterar, processando, bloquear }) {
             {temCapa && <img className="st-capa" alt="Prévia da capa" src={valor} referrerPolicy="no-referrer"/>}
             <div className="st-envio-opcoes">
                 <button type="button" disabled={processando} onClick={() => arquivo.current.click()}>
-                    <Icone nome="foto"/>{processando ? "Preparando imagem…" : temCapa ? "Alterar capa" : "Selecionar imagem"}
+                    <Icone nome="foto"/>{processando ? "Preparando imagem…" : temCapa ? "Alterar capa" : "Escolher"}
                 </button>
                 {valor && <button type="button" className="ms-secundario" disabled={processando}
                     onClick={() => { avisar(""); alterar(""); }}>
-                    <Icone nome="excluir"/>Remover capa
+                    <Icone nome="excluir"/>Remover
                 </button>}
-                {!valor && <span>ou arraste a imagem para cá</span>}
             </div>
-            <small>JPG, PNG ou WebP de até 10 MB. Prefira uma imagem horizontal.</small>
         </div>
         {erro && <span role="alert">{erro}</span>}
     </div>;

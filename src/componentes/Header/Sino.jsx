@@ -7,6 +7,7 @@ import "./sino.css";
 export default function Sino({ usuarioId }) {
   const janela = useRef(null);
   const consulta = useRef(0);
+  const [pedidos, setPedidos] = useState([]);
   const [lista, setLista] = useState(null);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
@@ -16,10 +17,15 @@ export default function Sino({ usuarioId }) {
     if (!usuarioId) return;
     const numero = ++consulta.current;
     try {
-      const dados = await resultado(obterCliente().rpc("meus_convites"));
+      const [convites, acoes] = await Promise.allSettled([
+        resultado(obterCliente().rpc("meus_convites")),
+        resultado(obterCliente().rpc("pedidos_mesa")),
+      ]);
       if (numero === consulta.current) {
-        setLista(dados);
-        setErro("");
+        if (acoes.status === "fulfilled") setPedidos(acoes.value);
+        if (convites.status === "fulfilled") setLista(convites.value);
+        setErro(convites.status === "rejected" ? mensagemBanco(convites.reason)
+          : acoes.status === "rejected" ? "Não foi possível atualizar os pedidos da mesa." : "");
       }
     } catch (e) {
       if (numero === consulta.current) setErro(mensagemBanco(e));
@@ -64,7 +70,7 @@ export default function Sino({ usuarioId }) {
     }
   }
 
-  const total = lista?.length || 0;
+  const total = (lista?.length || 0)+pedidos.length;
   return (
     <>
       <button className="sino-abrir" aria-haspopup="dialog"
@@ -81,7 +87,8 @@ export default function Sino({ usuarioId }) {
         {erro && <p role="alert">{erro}</p>}
         {aviso && <p role="status">{aviso}</p>}
         {!usuarioId ? <p>Entre na sua conta para ver os convites.</p> :
-          !erro && !aviso && !total && <p>{lista ? "Nenhum convite pendente." : "Buscando convites…"}</p>}
+          !erro && !aviso && !total && <p>{lista ? "Nenhuma notificação pendente." : "Buscando convites…"}</p>}
+        {pedidos.map(p=><article key={p.id}><strong>{p.campanha} · {p.ficha}</strong><p>{p.nome}</p><small>Revise o pedido em <strong>Ações da mesa</strong>, dentro da campanha.</small></article>)}
         {lista?.map(item => (
           <article key={item.id}>
             <p><strong>{item.convidado_por}</strong> convidou você para jogar</p>

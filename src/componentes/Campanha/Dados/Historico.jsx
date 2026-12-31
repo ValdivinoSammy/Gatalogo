@@ -61,7 +61,7 @@ export default function Historico({ sala }) {
       <summary>Histórico da sessão</summary>
       <div className="dados-corpo">
         {erro && <p role="alert">{erro}</p>}
-        {!itens.length && !erro && <p>As rolagens das fichas aparecerão aqui. Só você vê este histórico.</p>}
+        {!itens.length && !erro && <p>As rolagens das fichas aparecerão aqui. <strong>Só você</strong> vê este histórico.</p>}
         <div className="dados-log">
           {itens.slice(0,limite).map(item => (
             <article key={item.id}>

@@ -59,8 +59,8 @@ function normalizar(texto) {
     return texto.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
-export function filtrarMaestrias(itens, busca, comBonus) {
+export function filtrarMaestrias(itens, busca, comBonus, ativos) {
     const termo = normalizar(busca);
     return itens.filter(m => normalizar(m.nome).includes(termo)
-        && (!comBonus || (Number.isFinite(Number(m.bonus)) && Number(m.bonus) !== 0)));
+        && (!comBonus || ativos?.has(m.id) || (Number.isFinite(Number(m.bonus)) && Number(m.bonus) !== 0)));
 }

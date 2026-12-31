@@ -1,5 +1,6 @@
 import { abrirPeloBotao } from "../movimento.js";
 import { lazy, Suspense, useRef, useState } from "react";
+import { nomeMaestrias } from "../../services/modelos.js";
 import { secoes } from "../../services/tabelasFicha.js";
 import { definirVisibilidade, listarModelos, vincularModelo } from "../../services/modelosBanco.js";
 import "./modeloSala.css";
@@ -7,8 +8,9 @@ import "./modeloSala.css";
 const EditorModelo = lazy(() => import("../Sistema/EditorModelo.jsx"));
 
 function Permissoes({ dados, executar, sala }) {
-    const extras = Object.entries(secoes).flatMap(([tipo, titulo]) =>
-        dados.modelo.grupos[tipo].slice(1).map(t => ({ tipo, titulo, t })));
+    const titulos = { ...secoes, myMaster: nomeMaestrias(dados.modelo) };
+    const extras = Object.keys(titulos).flatMap(tipo =>
+        dados.modelo.grupos[tipo].slice(1).map(t => ({ tipo, t })));
     const [chave, selecionar] = useState("");
     const atual = extras.find(({ tipo, t }) => tipo + ":" + t.id === chave) ?? extras[0];
     if (!atual) return <p>Este modelo só tem tabelas padrão. Elas ficam sempre visíveis.</p>;
@@ -17,12 +19,15 @@ function Permissoes({ dados, executar, sala }) {
     return <>
         <label>Tabela adicional
             <select value={tipo + ":" + t.id} onChange={e => selecionar(e.target.value)}>
-                {extras.map(({ tipo, titulo, t }) => <option key={tipo + ":" + t.id} value={tipo + ":" + t.id}>
-                    {titulo} · {t.nome}
-                </option>)}
+                {Object.entries(titulos).map(([tipo, titulo]) => {
+                    const tabelas = dados.modelo.grupos[tipo].slice(1);
+                    return tabelas.length > 0 && <optgroup key={tipo} label={titulo}>
+                        {tabelas.map(t => <option key={t.id} value={tipo + ":" + t.id}>{titulo} · {t.nome}</option>)}
+                    </optgroup>;
+                })}
             </select>
         </label>
-        <p>{t.oculta ? "Oculta" : "Visível"} para novos jogadores. As ações em grupo também redefinem as escolhas individuais.</p>
+        <p><strong>{t.oculta ? "Oculta" : "Visível"}</strong> para novos jogadores. As ações em grupo <strong>redefinem as escolhas individuais</strong>.</p>
         <div className="mt-acoes">
             <button onClick={() => alterar(true)}>Revelar para todos</button>
             <button className="cp-claro" onClick={() => alterar(false)}>Ocultar de todos</button>
@@ -85,7 +90,7 @@ export default function ModeloSala({ sala, mestre, dados, atualizar }) {
                                 {lista.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
                             </select>
                         </label>
-                        <p>A campanha receberá uma cópia permanente. Você não poderá trocar o modelo depois. As fichas atuais ficam como estão.</p>
+                        <p>A campanha receberá uma cópia permanente. Você <strong>não poderá trocar o modelo depois</strong>. As fichas atuais ficam como estão.</p>
                         <button disabled={!id} onClick={() => executar(() => vincularModelo(sala, id))}>Confirmar vínculo</button>
                     </> : !erro && <p>{lista ? "Crie um modelo em Sistemas para vinculá-lo aqui." : "Buscando modelos…"}</p>}
                 </fieldset>

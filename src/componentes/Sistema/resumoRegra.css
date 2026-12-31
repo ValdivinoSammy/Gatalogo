@@ -1,0 +1,19 @@
+.resumo-regra {
+    border-left: 3px solid var(--info);
+    padding-left: 12px;
+    font-size: .92rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.resumo-regra p { margin: 0; }
+.resumo-regra p + p { margin-top: 4px; }
+.resumo-regra strong { color: var(--titulo); font-weight: 700; }
+.resumo-regra [data-destaque="criterio"] { color: var(--info); }
+.resumo-regra [data-destaque="ganho"] { color: var(--sucesso); }
+.resumo-regra [data-destaque="perda"] { color: var(--perigo); }
+.resumo-regra :is([data-destaque="ganho"], [data-destaque="perda"]) {
+    font-size: 1.08em;
+    padding-inline: .25em;
+    border-radius: .3em;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+}

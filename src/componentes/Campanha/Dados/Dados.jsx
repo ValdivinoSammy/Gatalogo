@@ -1,3 +1,4 @@
+import Ajuda from "../../Sistema/Ajuda.jsx";
 import Segurar from "../../Segurar.jsx";
 import Icone from "../../Icone.jsx";
 import { useEffect, useState } from "react";
@@ -89,8 +90,8 @@ function Editor({ sala, ficha, leitura }) {
 
   return (
     <div className="dados-corpo">
-      {!ficha && <p>Privado · Estas rolagens ficam fora do histórico.</p>}
-      {leitura && <p>Teste secreto · Só você vê o resultado. A rolagem entra no histórico desta ficha.</p>}
+      {!ficha && <p><strong>Privado</strong> · Estas rolagens ficam fora do <Ajuda termo tema="rolagens" passo="historico" texto="histórico"/>.</p>}
+      {leitura && <p><Ajuda termo tema="rolagens" passo="historico" texto="Teste secreto"/> · Só você vê o resultado. A rolagem <strong>entra no histórico</strong> desta ficha.</p>}
       <fieldset disabled={ocupado}>
         <legend>{edicao ? edicao.id ? "Editar build" : "Nova build" : "Rolagem livre"}</legend>
         <div className="dados-tipos">
@@ -142,6 +143,7 @@ function Editor({ sala, ficha, leitura }) {
             {!leitura && <button disabled={!lista} className="cp-claro" onClick={() => editar(null)}><Icone nome="mais" /> Criar build</button>}
           </div>
         )}
+        {!edicao && <small><Ajuda termo tema="rolagens" passo="builds" texto="O que é uma build?"/></small>}
         {erro && <p role="alert">{erro}</p>}
         {lista?.length > 0 && !edicao && <>
           <h4>{leitura ? "Builds da ficha" : "Minhas builds"}</h4>

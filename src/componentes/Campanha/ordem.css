@@ -1,0 +1,54 @@
+.ordem {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+.ordem:empty {
+    display: none;
+}
+.ordem li {
+    border: 1px solid var(--cor-borda-hover);
+    border-radius: 12px;
+    padding: 9px;
+    overflow-wrap: anywhere;
+}
+.ordem li[aria-current] {
+    border-color: var(--ouro);
+    background: color-mix(in srgb, var(--ouro) 9%, transparent);
+}
+.ordem li[draggable="true"] {
+    cursor: grab;
+}
+.ordem small {
+    color: var(--aviso);
+}
+.cp .ordem .st-acoes input {
+    flex: 0 0 76px;
+    width: 76px;
+}
+.ordem .st-acoes + .st-acoes {
+    margin-top: 6px;
+    gap: 5px;
+}
+.cp .ordem button {
+    font-size: 0.84rem;
+    padding: 5px 9px;
+}
+.cp fieldset.st-pilha {
+    border: 0;
+    padding: 10px 0;
+    margin: 0;
+    min-width: 0;
+}
+.cp .st-grade label {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+.cp .st-grade :is(input, select) {
+    min-width: 0;
+    width: 100%;
+}

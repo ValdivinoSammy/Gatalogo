@@ -38,7 +38,7 @@ export default function Portal({ aceitar, sair, ocupado, erro }) {
                 <h2>Termos de criação e compartilhamento</h2>
                 <p>Você é responsável pelos textos, imagens, nomes e demais materiais que inclui. Use criações próprias ou materiais que tenha autorização para usar e compartilhar. Respeite os créditos e as licenças de origem.</p>
                 <p>Não publique dados pessoais sem autorização, conteúdo ilegal, assédio ou material que viole direitos de terceiros. Publicações denunciadas podem ser analisadas e retiradas de circulação.</p>
-                <p>Ao compartilhar por código ou em público, você permite que outros jogadores copiem, adaptem e compartilhem suas versões no Gatálogo, incluindo a ficha de um sistema. Tornar a criação privada não apaga cópias já importadas.</p>
+                <p>Ao compartilhar por código ou em público, você permite que outros jogadores copiem, adaptem e compartilhem suas versões no Gatálogo, incluindo a ficha de um sistema. Tornar a criação privada <strong>não apaga cópias já importadas</strong>.</p>
                 <p>O Gatálogo oferece as ferramentas de criação. As obras dos usuários não representam aprovação ou autoria da plataforma.</p>
             </section>
             <label><input type="checkbox" disabled={ocupado} checked={aceito} onChange={e=>marcar(e.target.checked)} /> Li e aceito os termos de criação e compartilhamento.</label>

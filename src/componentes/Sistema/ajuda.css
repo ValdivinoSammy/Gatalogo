@@ -67,7 +67,37 @@ dialog.guia {
     border-radius:50%;
     border:1px solid var(--cor-borda-hover);
 }
+body button.guia-termo[aria-haspopup] {
+    height: auto;
+    min-width: 0;
+    white-space: normal;
+    box-shadow: none;
+    display: inline;
+    min-height: 0;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    color: var(--info);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline dotted;
+    text-underline-offset: .18em;
+    cursor: pointer;
+}
+body button.guia-termo[aria-haspopup]:is(:hover, :focus-visible) {
+    text-decoration-style: solid;
+}
+body button.guia-termo[aria-haspopup]:focus-visible, .guia :is(.guia-definicao, .guia-alvo):focus {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+}
+.guia .guia-alvo { border-radius: 6px; scroll-margin: 12px; }
+.guia .guia-definicao { margin-top: 16px; border-color: var(--info); }
 .guia .guia-corpo {
+    position: relative;
     padding:20px var(--espaco);
     overflow-y:auto;
     overscroll-behavior:contain;
@@ -115,3 +145,5 @@ dialog.guia {
     font-size:.93rem;
 }
 .guia footer button.guia-mais:hover { background:var(--cor-fundo); }
+
+.guia-corpo strong { color: var(--titulo); font-weight: 700; }

@@ -10,6 +10,7 @@ import Conta from './componentes/Conta/Conta.jsx';
 import { acompanharSessao, authConfigurado } from './services/auth.js';
 import { carregarPerfil, mensagemBanco } from './services/banco.js';
 import './App.css';
+import './styles/semantica.css';
 import './styles/interacoes.css';
 
 
@@ -47,7 +48,7 @@ function App() {
   function concluirLogin(novaSessao) {
     setPerfilAberto(false);
     setSessao(novaSessao);
-    if (!["Sistema","Modelos"].includes(conteudoAtual)) {
+    if (!["Sistema","Modelos","Comunidade"].includes(conteudoAtual)) {
       setConteudoAtual("Inicio");
       setselectedAtual("Inicio");
     }
@@ -69,11 +70,11 @@ function App() {
       {conteudoAtual === "Campanhas" && (carregandoSessao
         ? <Carregamento icone="campanhas" mensagem="Buscando suas campanhas…" />
         : <Campanha key={"campanha-" + usuarioId} usuarioId={usuarioId} />)}
-      {["Sistema","Modelos"].includes(conteudoAtual) && (
+      {["Sistema","Modelos","Comunidade"].includes(conteudoAtual) && (
         <Suspense fallback={<Carregamento icone="fichas" mensagem="Abrindo modelos…" />}>
           {carregandoSessao ? <Carregamento icone="perfil" mensagem="Verificando sua sessão…" />
             : !usuarioId ? <Conta aoEntrar={concluirLogin} />
-            : <Sistemas key={usuarioId + conteudoAtual} tipo={conteudoAtual === "Modelos" ? "modelo" : "sistema"} sair={() => { setConteudoAtual("Inicio"); setselectedAtual("Inicio"); }} />}
+            : <Sistemas comunidade={conteudoAtual==="Comunidade"} navegar={pagina=>{setConteudoAtual(pagina); setselectedAtual(pagina==="Modelos"?"Sistema":pagina);}} key={usuarioId + conteudoAtual} tipo={conteudoAtual === "Modelos" ? "modelo" : "sistema"} sair={() => { setConteudoAtual("Inicio"); setselectedAtual("Inicio"); }} />}
         </Suspense>
       )}
       {(perfilAberto || conteudoAtual === "Conta") && <Conta key={"conta-" + usuarioId} voltar={perfilAberto ? () => setPerfilAberto(false) : undefined} perfil={perfilAtual} aoSalvar={setPerfil} sessao={sessao} carregando={carregandoSessao} aoEntrar={concluirLogin} />}

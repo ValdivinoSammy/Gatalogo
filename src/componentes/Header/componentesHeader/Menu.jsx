@@ -48,8 +48,8 @@ export default function Menu({ fecharMenu, usuario, imagem }) {
                 </select>
                 <button type="button" className="item-list" aria-current={selectedAtual === "Sistema" ? "page" : undefined}
                     onClick={() => navegar("Sistema")}>Sistema</button>
-                <button type="button" className="item-list" aria-current={selectedAtual === "Modelos" ? "page" : undefined}
-                    onClick={() => navegar("Modelos")}>Modelos de Fichas</button>
+                <button type="button" className="item-list" aria-current={selectedAtual === "Comunidade" ? "page" : undefined}
+                    onClick={() => navegar("Comunidade")}>Comunidade</button>
             </nav>
             <div className="item-list perfil">
                 <button type="button" className={usuario ? "conta-atalho conta-atalho-avatar" : "conta-atalho"}

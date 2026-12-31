@@ -1,3 +1,4 @@
+import { aura, ouro } from "./aura.js";
 // Poliedros em coordenadas 3D. A câmera olha ao longo do eixo Z.
 const phi = (1 + Math.sqrt(5)) / 2;
 const sinais = [-1, 1];
@@ -66,42 +67,6 @@ function girar([x,y,z], a,b,c) {
   return [w*Math.cos(c) - u*Math.sin(c), w*Math.sin(c) + u*Math.cos(c), v*Math.cos(b) - x*Math.sin(b)];
 }
 
-// As chamas são desenhadas atrás da face, na escala local de cada dado.
-function chama(ctx, tempo, indice) {
-  const fase = tempo * 12 + indice;
-  const pulso = Math.sin(tempo * Math.PI);
-  const halo = ctx.createRadialGradient(0,-4,14,0,-4,51);
-  halo.addColorStop(0, "#ffbd32");
-  halo.addColorStop(.65, "#ff982d99");
-  halo.addColorStop(1, "#ffac3100");
-  ctx.fillStyle = halo;
-  ctx.fillRect(-51,-55,102,102);
-  const fogo = ctx.createLinearGradient(0,-52,0,12);
-  fogo.addColorStop(0,"#e65a19");
-  fogo.addColorStop(.55,"#ffb12e");
-  fogo.addColorStop(1,"#fff7af");
-  ctx.fillStyle = fogo;
-  for (let i=-3; i<=3; i++) {
-    const x = i*10;
-    const ponta = -46 + Math.abs(i)*4 - 5*Math.sin(fase+i*4);
-    const curva = 5*Math.cos(fase+i);
-    ctx.beginPath();
-    ctx.moveTo(x-10,6);
-    ctx.bezierCurveTo(x-20,-14,x+curva,-18,x+curva,ponta);
-    ctx.bezierCurveTo(x+5,-27,x+22,-6,x+9,10);
-    ctx.fill();
-  }
-  for (let i=0; i<12; i++) {
-    const altura = (tempo*2+i*.37)%1;
-    const x = (i%2 ? 1 : -1)*(36+9*Math.sin(i+altura));
-    const y = 10-altura*64;
-    ctx.fillStyle = i%3 ? "#e8881d" : "#ffcb48";
-    ctx.beginPath();
-    ctx.arc(x,y,(1+pulso)*(1.6-altura),0,Math.PI*2);
-    ctx.fill();
-  }
-}
-
 export function desenhar(ctx, dado, t, indice, efeito = 1) {
   const { lados, valor, dezenas } = dado;
   const faces = modelo(lados);
@@ -121,7 +86,9 @@ export function desenhar(ctx, dado, t, indice, efeito = 1) {
   if (maximo) {
     const impacto = Math.max(0, 1 - efeito*4);
     ctx.translate(3 * impacto * Math.sin(efeito*90), -4 * impacto * Math.sin(efeito*38));
-    chama(ctx, efeito, indice);
+    aura(ctx, efeito);
+    const escala = .74 + .26 * impacto ** 2;
+    ctx.scale(escala, escala);
   }
   ctx.scale(raio,-raio);
   for (const face of faces) {
@@ -132,18 +99,16 @@ export function desenhar(ctx, dado, t, indice, efeito = 1) {
     ctx.beginPath();
     pontos.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
     ctx.closePath();
-    const tinta = ctx.createLinearGradient(-.6,.8,.6,-.8);
-    tinta.addColorStop(0, "hsl(265 43% " + (43 + luz*26) + "%)");
-    tinta.addColorStop(1, "hsl(277 49% " + (21 + luz*20) + "%)");
-    if (maximo) {
-      tinta.addColorStop(.02, "hsl(39 95% " + (46 + luz*24) + "%)");
-      tinta.addColorStop(.99, "hsl(12 88% " + (23 + luz*19) + "%)");
+    const tinta = maximo ? ouro(ctx,face===alvo,luz,efeito*1.15*Math.PI/2,normal) : ctx.createLinearGradient(-.6,.8,.6,-.8);
+    if(!maximo){
+      tinta.addColorStop(0, "hsl(265 43% " + (43 + luz*26) + "%)");
+      tinta.addColorStop(1, "hsl(277 49% " + (21 + luz*20) + "%)");
     }
     ctx.fillStyle = tinta;
     ctx.fill();
     ctx.strokeStyle = maximo ? "#fff3ad" : "#f9dfb5";
     ctx.lineJoin = "round";
-    ctx.lineWidth = .026;
+    ctx.lineWidth = maximo ? .016 : .026;
     ctx.stroke();
     const [x,y] = rotacao(face.c), u = rotacao(face.x), v = rotacao(face.y);
     const num = faces.indexOf(face)+1;
@@ -156,7 +121,8 @@ export function desenhar(ctx, dado, t, indice, efeito = 1) {
     ctx.font = "bold " + ({4:58,6:66,8:52,10:43,12:48,20:36}[lados]) + "px Georgia";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff9ec";
+    ctx.fillStyle = maximo ? "#fff2c2" : "#fff9ec";
+    if(maximo){ctx.shadowColor="#2c0a26";ctx.shadowBlur=3}
     ctx.fillText(texto,0,2, lados === 10 ? 48 : 66);
     ctx.restore();
   }

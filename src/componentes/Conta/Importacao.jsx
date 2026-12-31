@@ -48,7 +48,7 @@ export default function Importacao({ dono }) {
       {fichas.length > 0 && (aberta ? (
         <fieldset className="conta-form conta-importacao" disabled={ocupado}>
           <legend>Importar fichas locais</legend>
-          <p className="no-m">Escolha suas fichas para copiar para esta conta. As originais continuarão neste navegador.</p>
+          <p className="no-m">Escolha suas fichas para copiar para esta conta. As <strong>originais continuarão neste navegador</strong>.</p>
           {fichas.map(({ id, personagemInfos }) => (
             <label key={id}>
               <input type="checkbox" checked={selecionadas.includes(id)}

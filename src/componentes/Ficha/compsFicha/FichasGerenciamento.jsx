@@ -1,3 +1,5 @@
+import Termo from "../../Sistema/Termo.jsx";
+import { MenuContext } from "../../../contexts/MenuContext";
 import Carrossel from "./Carrossel.jsx";
 import Segurar from "../../Segurar.jsx";
 import Icone from "../../Icone.jsx";
@@ -9,6 +11,7 @@ import { FichaContext } from "../../../contexts/FichaContext.jsx";
 import "./FGerenciamento.css";
 
 function FichasGerenciamento(props) {
+  const { setConteudoAtual, setselectedAtual } = useContext(MenuContext);
   const { iniciarEdicao, resetarFicha, banco } = useContext(FichaContext);
   const { salvarFicha, excluirFicha, salvarColecao, excluirColecao } = banco;
   const [erroBanco, setErroBanco] = useState("");
@@ -94,7 +97,7 @@ function FichasGerenciamento(props) {
   function acoesDaFicha(ficha) {
     return (
       <div className="ficha-edit">
-        <button onClick={() => {
+        <button data-tom="info" onClick={() => {
           if (ficha.modeloFicha) return props.setFichaShow(ficha);
           iniciarEdicao(ficha);
           props.setFichaShow("FichaEdicao");
@@ -102,19 +105,19 @@ function FichasGerenciamento(props) {
           Editar
         </button>
 
-        <button onClick={() =>
+        <button data-tom="ouro" onClick={() =>
           atualizarFicha(ficha, { favoritar: !ficha.favoritar })
         }>
           {ficha.favoritar ? "Desfavoritar" : "Favoritar"}
         </button>
 
-        <button onClick={() =>
+        <button data-tom="aviso" onClick={() =>
           atualizarFicha(ficha, { arquivar: !ficha.arquivar })
         }>
           {ficha.arquivar ? "Desarquivar" : "Arquivar"}
         </button>
 
-        <button type="button" onClick={() => setDialogo({ tipo: "exclusao", ficha })}>
+        <button data-tom="perigo" type="button" onClick={() => setDialogo({ tipo: "exclusao", ficha })}>
           Excluir
         </button>
       </div>
@@ -229,6 +232,7 @@ function FichasGerenciamento(props) {
               <button onClick={() => { resetarFicha(); props.setFichaShow("FichaCriação"); }}>
                 <Icone nome="ficha" tamanho={19} /> Criar nova ficha
               </button>
+              <button data-tom="info" onClick={()=>{setConteudoAtual("Modelos");setselectedAtual("Sistema")}}>Modelos de fichas</button>
             </div>
             <ul className="ul-card-lateral">
               <div onClick={() => { setopSelected("Todas"); setColecaoSelecionadaId(null) }} className={!colecaoSelecionada && opSelected === "Todas" ? "list-ficha-card-lateral opselected" : "list-ficha-card-lateral"}><li>Todas</li> <p className="totalDe-fichas no-m" >{totalDe.todas}</p></div>
@@ -237,7 +241,7 @@ function FichasGerenciamento(props) {
             </ul>
             <section className="fichas-colecoes" aria-labelledby="titulo-colecoes">
               <div className="fichas-coleções">
-                <h3 id="titulo-colecoes" className="no-m">Coleções</h3>
+                <h3 id="titulo-colecoes" className="no-m"><Termo tema="colecoes" texto="Coleções"/></h3>
                 <button type="button" aria-label="Criar coleção" onClick={() => setDialogo({ tipo: "colecao" })}><Icone nome="mais" /></button>
               </div>
               {colecoes.length > 0 ? (

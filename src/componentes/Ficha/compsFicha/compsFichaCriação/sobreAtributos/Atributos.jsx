@@ -1,3 +1,4 @@
+import ValorRegra from "../../../../Sistema/ValorRegra.jsx";
 import { atributosPadrao, MIN_ATRIBUTOS, MAX_ATRIBUTOS } from "../../../../../services/fichaBase.js";
 
 export default function Atributos({ modelo, configurar, valores: atributos, setValores: setAtributos, regras, setRegras }) {
@@ -24,13 +25,14 @@ export default function Atributos({ modelo, configurar, valores: atributos, setV
                 {!configurar && regras.maxAtributo != null && <span>0 a {regras.maxAtributo} pontos</span>}
             </div>
             <div className="base-atributos">
-                {atributos.map(({ nome, valor }, i) => (
+                {atributos.map(({ id, nome, valor }, i) => (
                     <div key={i}>
                         {configurar ? <input className="base-nome" aria-label={"Nome do atributo " + (i + 1)}
                             maxLength={25} value={nome} onChange={e => mudar(i, "nome", e.target.value)} />
                             : <strong>{nome}</strong>}
                         {!modelo && <input type="number" aria-label={"Valor de " + nome} min="0" max={regras.maxAtributo ?? undefined}
                             value={valor} onChange={e => mudar(i, "valor", e.target.value)} />}
+                        {!modelo && <ValorRegra edicao campo={id}/>}
                     </div>
                 ))}
             </div>

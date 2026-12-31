@@ -1,3 +1,6 @@
+import ValorRegra from "../Sistema/ValorRegra.jsx";
+import { ContextoTestes } from "../Sistema/ContextoTestes.js";
+import { nomeMaestrias } from "../../services/modelos.js";
 import itemPadrao from "../../assets/item.svg";
 import { ativo, pessoais, visiveis } from "../Sistema/motor.js";
 import { Testes } from "../Sistema/Testes.jsx";
@@ -7,7 +10,7 @@ import { SeletorTabelas } from "../Ficha/compsFicha/compsFichaCriação/Tabelas.
 import ListaMaestrias from "../Ficha/compsFicha/compsFichaCriação/sobreStatuseMaestria/MaestriasView.jsx";
 import Dados from "./Dados/Dados.jsx";
 import BarraProgresso from "../BarraDeProgresso/BarraProgresso.jsx";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { carregarFoto } from "../../services/banco.js";
 import Foto from "../Foto.jsx";
 
@@ -25,20 +28,21 @@ export function Retrato({ caminho, item = false }) {
     className="cp-retrato" alt="" padrao={item ? itemPadrao : undefined} />;
 }
 
-function useTabelaMesa(dados, tipo) {
+function useTabelaMesa(dados, tipo, titulo=secoes[tipo]) {
   const [id, selecionar] = useState(null);
   const tabelas = lerTabelas(dados, tipo);
   const atual = tabelas.find(t => t.id === id) ?? tabelas[0];
   const seletor = tabelas.length > 1 && <SeletorTabelas tabelas={tabelas}
-    atual={atual} selecionar={selecionar} titulo={secoes[tipo]} />;
+    atual={atual} selecionar={selecionar} titulo={titulo} />;
   return { ...atual, seletor };
 }
 
-function Campos({ campos = [], respostas }) {
+function Campos({ campos = [], respostas, efeitos }) {
+  const testes=useContext(ContextoTestes);
   if (!campos.length) return null;
   return <dl className="cp-numeros">
     {campos.map(c => <div key={c.id}><dt>{c.nome}</dt>
-      <dd>{c.tipo === "marca" ? (respostas?.[c.id] ? "Sim" : "Não") : respostas?.[c.id] || "—"}</dd>
+      <dd><ValorRegra campo={efeitos ? c.id : null}>{c.exibir==="calculado" ? testes?.final?.[c.id]??0 : c.tipo === "marca" ? (respostas?.[c.id] ? "Sim" : "Não") : respostas?.[c.id] || "—"}</ValorRegra></dd>
     </div>)}
   </dl>;
 }
@@ -46,7 +50,7 @@ function Campos({ campos = [], respostas }) {
 function Detalhes({ dados, status, recursos, modelo }) {
   const info = dados.personagemInfos;
   const atributos = useTabelaMesa(dados, "atributos");
-  const maestrias = useTabelaMesa(dados, "myMaster");
+  const maestrias = useTabelaMesa(dados, "myMaster", nomeMaestrias(modelo));
   const mochila = useTabelaMesa(dados, "inventario");
   const [filtros, setFiltros] = useState({});
   const inventario = mochila.valores;
@@ -59,20 +63,20 @@ function Detalhes({ dados, status, recursos, modelo }) {
         {status.DEF != null && <div><dt>Defesa</dt><dd>{status.DEF}</dd></div>}
         {status.MOV != null && <div><dt>Movimento</dt><dd>{status.MOV} m</dd></div>}
       </dl>
-      {modelo && <Campos campos={pessoais(modelo)} respostas={dados.respostas} />}
-      {ativo(modelo,"status") && <Campos campos={recursos.regras.campos} respostas={recursos.respostas} />}
+      {modelo && <Campos efeitos campos={pessoais(modelo)} respostas={dados.respostas} />}
+      {ativo(modelo,"status") && <Campos efeitos={status===dados.grupos?.status[0].valores} campos={recursos.regras.campos} respostas={recursos.respostas} />}
       {info.descri && <p className="cp-historia">{info.descri}</p>}
       {ativo(modelo,"atributos") && <><h3 className="cp-divisor">Atributos</h3>
       {atributos.seletor}
       <dl className="cp-numeros cp-atributos">
-        {atributos.valores.map((a, i) => <div key={i}><dt>{a.nome}</dt><dd>{a.valor}</dd></div>)}
+        {atributos.valores.map((a, i) => <div key={i}><dt>{a.nome}</dt><dd><ValorRegra campo={a.id}>{a.valor}</ValorRegra></dd></div>)}
       </dl>
       <Campos campos={atributos.regras.campos} respostas={atributos.respostas} /></>}
       {ativo(modelo,"myMaster") && (maestrias.regras.campos?.length || maestrias.seletor || maestrias.valores.length > 0) && <>
-        <h3 className="cp-divisor">Maestrias</h3>
+        <h3 className="cp-divisor">{nomeMaestrias(modelo)}</h3>
         {maestrias.seletor}
         <Campos campos={maestrias.regras.campos} respostas={maestrias.respostas} />
-        <ListaMaestrias key={maestrias.id} itens={maestrias.valores} filtro={filtros[maestrias.id]}
+        <ListaMaestrias titulo={nomeMaestrias(modelo)} key={maestrias.id} itens={maestrias.valores} filtro={filtros[maestrias.id]}
           filtrar={valor => setFiltros(prev => ({ ...prev, [maestrias.id]: valor }))} />
       </>}
       {ativo(modelo,"inventario") && <><h3 className="cp-divisor">Inventário <span>{inventario.length}</span></h3>
@@ -99,7 +103,7 @@ function Detalhes({ dados, status, recursos, modelo }) {
   );
 }
 
-export function FichaMesa({ sala, atualizar, sistema, modelo, ficha, aliado, expansivel, npc, ajustar, vincular, editar, ocupado }) {
+export function FichaMesa({ sala, atualizar, sistema, modelo, ficha, aliado, expansivel, npc, duplicar, ajustar, vincular, editar, ocupado }) {
   const [expandida, setExpandida] = useState(!expansivel);
   const recursos = useTabelaMesa(ficha.dados, "status");
   const info = ficha.dados.personagemInfos;
@@ -127,6 +131,9 @@ export function FichaMesa({ sala, atualizar, sistema, modelo, ficha, aliado, exp
           {titulo}
         </button>
       ) : <div className="cp-cabeca">{titulo}</div>}
+      <Testes sistema={!aliado && sala && sistema && ficha.dados.grupos && {...sistema, modelo}}
+        instancia={ficha.dados} recolhido={!expandida} atualizar={ficha.minha ? atualizar : null} sala={sala} personagem={ficha.id}
+        salvando={ocupado} vincular={ficha.minha ? escolhas => vincular(ficha, escolhas) : null}>
       {(!npc || expandida) && (
         <div className="cp-barras">
           {npc && <p>{info.cr}</p>}
@@ -136,18 +143,16 @@ export function FichaMesa({ sala, atualizar, sistema, modelo, ficha, aliado, exp
               aoAjustar={ficha.minha ? delta => ajustar(ficha, campo, delta, recursos.id) : undefined} />
           ))}
           {ficha.minha && <button disabled={ocupado} onClick={() => editar(ficha)}>Editar ficha</button>}
-          {sala && ficha.minha && ficha.dados.grupos && modelo && (
+          {npc && ficha.dados.grupos && <button onClick={duplicar} disabled={ocupado}>Duplicar NPC</button>}
+          {sala && !npc && ficha.minha && ficha.dados.grupos && modelo && (
             <SalvarCopia {...{ sala, ficha, modelo, ocupado }} />
           )}
         </div>
       )}
       {expandida && !aliado && (
-        <Testes sistema={sala && sistema && !npc && ficha.dados.grupos && {...sistema, modelo}}
-          instancia={ficha.dados} atualizar={ficha.minha ? atualizar : null} sala={sala} personagem={ficha.id}
-          salvando={ocupado} vincular={ficha.minha ? escolhas => vincular(ficha, escolhas) : null}>
-          <Detalhes recursos={recursos} modelo={ficha.dados.grupos ? modelo : ficha.dados.modeloFicha} dados={ficha.dados} status={recursos.valores} />
-        </Testes>
+        <Detalhes recursos={recursos} modelo={ficha.dados.grupos ? modelo : ficha.dados.modeloFicha} dados={ficha.dados} status={recursos.valores} />
       )}
+      </Testes>
       {expandida && sala && ativo(modelo,"dados") && !npc && !aliado && (ficha.minha || expansivel) && (
         <Dados sala={sala} ficha={ficha.id} leitura={!ficha.minha} />
       )}

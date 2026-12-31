@@ -21,7 +21,10 @@ export function novaTabela(tipo, nome, origem) {
     if (origem) {
         tabela.valores = structuredClone(origem.valores);
         if (Array.isArray(tabela.valores)) {
-            for (const item of tabela.valores) item.id = crypto.randomUUID();
+            for (const item of tabela.valores) {
+                if (tipo === "myMaster") item.origemId ??= item.id;
+                item.id = crypto.randomUUID();
+            }
         }
     }
     return tabela;

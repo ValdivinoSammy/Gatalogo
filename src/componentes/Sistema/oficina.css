@@ -1,0 +1,228 @@
+.of-grade {
+    display: grid;
+    grid-template-columns: 195px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.of-grade[data-mini="true"] {
+    grid-template-columns: 56px minmax(0, 1fr);
+}
+.of-nav {
+    display: grid;
+    gap: 3px;
+    position: sticky;
+    top: 84px;
+    padding: 6px;
+    border: var(--linha);
+    border-radius: 16px;
+    background: var(--cor-fundo-secundario);
+    max-height: calc(100dvh - 100px);
+    overflow: auto;
+    scrollbar-width: none;
+}
+.of-nav button {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    text-align: left;
+    color: inherit;
+    background: transparent;
+    padding: 7px 9px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+.of-nav b {
+    font: 600 0.8rem system-ui;
+    min-width: 23px;
+    text-align: center;
+}
+.of-nav button:hover {
+    background: var(--cor-fundo);
+}
+.of-nav button[aria-current] {
+    background: var(--cor-texto);
+    color: var(--cor-principal-hover);
+}
+.of-nav small {
+    font: 0.72rem system-ui;
+    display: block;
+    color: inherit;
+}
+[data-mini="true"] > .of-nav span {
+    display: none;
+}
+.of-grade > .st-pilha {
+    min-width: 0;
+}
+.of-dica {
+    font-size: 0.92rem;
+    padding-left: 12px;
+    border-left: 3px solid var(--info);
+}
+.ms-nome-maestrias {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-block: 10px;
+    font-size: .92rem;
+}
+.ms-nome-maestrias input {
+    width: min(100%, 18rem);
+    min-width: 0;
+}
+.of-atalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+.of-atalho > div {
+    flex: 1 1 240px;
+}
+.of-atalho p {
+    margin: 3px 0 0;
+}
+.of-atalho button {
+    flex: 0 0 auto;
+    width: fit-content;
+}
+.of-info {
+    display: grid;
+    grid-template-columns: 158px minmax(190px, 1fr) minmax(260px, 0.94fr);
+    align-items: start;
+    gap: 18px;
+}
+.of-info textarea {
+    min-height: 122px;
+    resize: vertical;
+}
+.of-info .st-envio-area {
+    padding: 8px;
+    gap: 6px;
+    position: relative;
+}
+.of-info .st-envio-area img {
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+.of-info .st-envio-area:not(:has(img)) {
+    min-height: 173px;
+    align-content: center;
+}
+.of-info .st-envio-opcoes button {
+    width: auto;
+    font-size: 0.84rem;
+    padding: 5px 9px;
+}
+.of-info .st-envio-area:has(img) .st-envio-opcoes button:first-child {
+    position: absolute;
+    right: 12px;
+    top: 98px;
+    font-size: 0;
+    gap: 0;
+    border-radius: 50%;
+    width: 38px;
+}
+.of-tags {
+    min-width: 0;
+    display: grid;
+    gap: 10px;
+}
+.of-tags .st-tags {
+    gap: 5px;
+}
+.st .of-tags button {
+    padding: 4px 9px;
+    font-size: 0.8rem;
+    min-height: 31px;
+    overflow-wrap: anywhere;
+}
+.of-tags form {
+    display: flex;
+    gap: 6px;
+}
+.of-tags input {
+    flex: 1;
+}
+.of-grade .st-bloco {
+    padding: clamp(12px, 1.6vw, 20px);
+    gap: 13px;
+}
+.of-grade .st-grade {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+    gap: 10px;
+}
+@media (max-width: 1040px) {
+    .of-info {
+        grid-template-columns: 145px 1fr;
+    }
+    .of-tags {
+        grid-column: 1/-1;
+    }
+}
+@media (max-width: 780px) {
+    .of-grade,
+    .of-grade[data-mini="true"] {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+    .of-nav {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .of-nav button:first-child {
+        grid-column: 1/-1;
+    }
+    [data-mini="true"] > .of-nav button:not(:first-child) {
+        display: none;
+    }
+    [data-mini="true"] > .of-nav button:first-child span {
+        display: inline;
+    }
+    .of-nav button {
+        gap: 3px;
+        padding: 5px;
+        font-size: 0.84rem;
+    }
+}
+@media (max-width: 510px) {
+    .of-info {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .of-info .st-envio {
+        width: 154px;
+    }
+    .of-grade .st-bloco .st-bloco {
+        padding: 9px;
+    }
+}
+
+.escolhas-origem {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.escolhas-origem select {
+    width: 100%;
+}
+.ms-campos .ms-linha:has(> select + select) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.ms-campos .ms-linha:has(> select + select) > :is(select, input) {
+    flex: 1 1 94px;
+    min-width: 0;
+}
+.of-grade details > summary {
+    font-weight: bold;
+    color: var(--titulo);
+}
+.of-grade summary + .st-pilha {
+    margin-top: 10px;
+}
+.of-grade details .st-envio {
+    max-width: 200px;
+}

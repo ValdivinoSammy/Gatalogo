@@ -110,7 +110,7 @@ export default function Perfil({ perfil, aoSalvar, sair, saindo }) {
           <input type="checkbox" name="mostrar" defaultChecked={perfil.mostrar_campanhas} disabled={ocupado} />
           Mostrar todas as minhas campanhas aos colegas de mesa
         </label>
-        <small>Quem joga com você verá seu perfil e suas redes. Por padrão, só aparecem as campanhas em comum.</small>
+        <small>Quem joga com você verá seu perfil e suas redes. Por padrão, só aparecem as <strong>campanhas em comum</strong>.</small>
         <div className="perfil-botoes">
           <button type="button" disabled={ocupado || conectando} className="conta-alternar"
             onClick={() => { setEditando(false); setFoto(null); setMensagem(""); }}>Cancelar</button>
