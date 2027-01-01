@@ -110,10 +110,10 @@ export default function Conta({ voltar, sessao, carregando, aoEntrar, perfil, ao
           <Carregamento compacto icone="perfil" mensagem="Verificando sua sessão…" />
         ) : sessao ? (
           <>
-            {!perfil && <Carregamento icone="perfil" mensagem="Carregando seu perfil…" />}
+            {!perfil && <Carregamento parcial icone="perfil" mensagem="Carregando seu perfil…" />}
             {perfil?.erro && <p role="alert">{perfil.erro}</p>}
             {perfil && !perfil.erro && (
-              <Suspense fallback={<Carregamento icone="perfil" mensagem="Carregando seu perfil…" />}>
+              <Suspense fallback={<Carregamento parcial icone="perfil" mensagem="Carregando seu perfil…" />}>
                 <Perfil perfil={perfil} aoSalvar={aoSalvar} sair={encerrarSessao} saindo={ocupado} />
               </Suspense>
             )}

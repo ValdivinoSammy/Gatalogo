@@ -1,3 +1,4 @@
+import Gato from "./Gato.jsx";
 import "./carregamento.css";
 
 const icones = {
@@ -19,7 +20,8 @@ const icones = {
   </>,
 };
 
-export default function Carregamento({ icone, mensagem, compacto = false }) {
+export default function Carregamento({ icone, mensagem, compacto = false, parcial = false }) {
+  if (!parcial && !compacto) return <div className="espera-gato" role="status"><Gato/><p>{mensagem}</p></div>;
   if (!compacto && ["fichas", "campanhas", "perfil"].includes(icone)) {
     return <div className={"esqueleto esqueleto-" + icone} role="status">
       <p>{mensagem}</p>

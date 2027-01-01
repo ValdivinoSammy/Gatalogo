@@ -218,10 +218,10 @@ export const guias = {
     },
     catalogo: {
         titulo: "Como encontrar e copiar uma criação?",
-        resumo: "Abra um cartão para conferir os detalhes antes de importar. Curtir marca a criação para encontrá-la de novo.",
+        resumo: "Abra uma publicação para conferir os detalhes antes de importar. Clique no coração para curtir sem sair da lista.",
         passos: [
-            ["Procure por nome ou autor", "Digite uma palavra do título ou o @ do criador. Filtre por categoria e use Recentes ou Tendências para mudar a ordem."],
-            ["Se recebeu um código", "Cole no campo Código de importação e clique em Abrir por código. Isso também funciona com criações não listadas."],
+            ["Procure por nome ou autor", "Clique na lupa e digite o título, o @ do criador ou uma categoria. Use a lista de ordenação para ver as mais recentes, tendências ou suas curtidas."],
+            ["Se recebeu um código", "Expanda Abrir por código. Cole no campo Código de importação e clique em Abrir por código. Isso também funciona com criações não listadas."],
             ["Escolha o conteúdo", "**Importar sistema completo** inclui as regras. Para aproveitar só a estrutura da ficha, escolha um sistema seu como destino e confira os vínculos antes de salvar.", "importar"],
         ],
         exemplo: "Você quer usar a ficha de um sistema de fantasia no seu jogo de investigação. Abra o sistema, escolha Importar somente a ficha e selecione seu jogo.",

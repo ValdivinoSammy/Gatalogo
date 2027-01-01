@@ -90,6 +90,7 @@ export function bancoDeFichas(dono) {
 
   async function listarFichas() {
     const linhas = await resultado(tabela("fichas").select("*").eq("dono", dono));
+    // Os cartões usam só o retrato. Os caminhos dos itens continuam disponíveis ao favoritar e arquivar.
     return Promise.all(linhas.map(async linha => ({
       ...linha.dados,
       id: linha.id,
@@ -99,7 +100,7 @@ export function bancoDeFichas(dono) {
       versao: linha.versao,
       caminhoFoto: linha.foto,
       personagemImg: await carregarFoto(linha.foto),
-      inventario: await carregarInventario(linha.dados.inventario),
+      inventario: linha.dados.inventario ?? [],
     })));
   }
 

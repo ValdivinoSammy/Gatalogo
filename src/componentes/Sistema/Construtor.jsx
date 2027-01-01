@@ -293,6 +293,7 @@ export default function Construtor({ inicial, aplicar, voltar, salvar, importar,
             {passo===7 && <>
                 <Opcoes titulo="Visibilidade" valor={item.visibilidade} mudar={visibilidade=>mudar({visibilidade})}
                     lista={{privado:"Privado",codigo:"Não listado · apenas por código",publico:"Público"}}/>
+                {item.visibilidade==="publico" && <p>Seu @ e sua foto de perfil aparecem junto da publicação na Comunidade.</p>}
                 <p>{item.visibilidade==="privado" ? "Só você terá acesso." : "Quem tiver acesso poderá copiar e adaptar o conteúdo, inclusive a ficha."}</p>
                 <p>Salvar cria uma <Ajuda tema="Publicação" termo passo="versao" texto="nova versão"/>. As campanhas em andamento <strong>não mudam automaticamente</strong>.</p>
                 <button data-tom="sucesso" disabled={ocupado} onClick={()=>{const erro=verificar(item); if(erro) avisar(erro); else salvar(item);}}>Salvar {sistema?"sistema":"modelo"}</button>

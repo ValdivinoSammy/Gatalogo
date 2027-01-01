@@ -9,7 +9,9 @@ import Segurar from "../Segurar.jsx";
 import Icone from "../Icone.jsx";
 import { useDeslize } from "../movimento.js";
 import { categorias, nova } from "./motor.js";
-import { servidor as api } from "./estudio.js";
+import Comunidade, { Autor, Curtida, Tags } from "./Comunidade.jsx";
+import Denuncia from "./Denuncia.jsx";
+import { catalogo, servidor as api } from "./estudio.js";
 import EditorModelo from "./EditorModelo.jsx";
 import Portal from "./Portal.jsx";
 import Construtor from "./Construtor.jsx";
@@ -18,15 +20,12 @@ import "./estudio.css";
 
 const versao = item => "v0."+item.versao;
 const rotulos = { privado:"Privado",codigo:"Não listado",publico:"Público" };
-function Catalogo({ lista, aba, abrir, destino }) {
+function MeusItens({ lista, abrir, destino }) {
     const [busca, buscar] = useState("");
     const [categoria, filtrar] = useState("");
-    const [ordem, ordenar] = useState("curtidas");
-    const [curtidos, marcar] = useState(false);
     const [pagina, ir] = useState(0);
-    const encontrados = lista.filter(i=>(!curtidos || i.curtido) && (!categoria || i.categorias.includes(categoria))
+    const encontrados = lista.filter(i=>(!categoria || i.categorias.includes(categoria))
         && (i.nome+" @"+(i.autor??"")+" "+i.categorias.join(" ")).toLowerCase().includes(busca.toLowerCase().trim()));
-    if (aba !== "meus") encontrados.sort((a,b)=>(ordem==="data"?0:b[ordem]-a[ordem]) || b.data.localeCompare(a.data));
     const paginas = Math.max(1,Math.ceil(encontrados.length/12));
     const atual = Math.min(paginas-1,pagina);
     return <>
@@ -35,18 +34,12 @@ function Catalogo({ lista, aba, abrir, destino }) {
             <select aria-label="Categoria" value={categoria} onChange={e=>filtrar(e.target.value)}>
                 <option value="">Todas as categorias</option>{[...new Set([...categorias,...lista.flatMap(i=>i.categorias)])].map(c=><option key={c}>{c}</option>)}
             </select>
-            {aba!=="meus" && <>
-                <select aria-label="Ordenação" value={ordem} onChange={e=>ordenar(e.target.value)}>
-                    <option value="curtidas">Mais curtidos</option><option value="importacoes">Mais importados</option>
-                    <option value="data">Recentes</option><option value="tendencia">Tendências · 7 dias</option>
-                </select>
-                <label><input type="checkbox" checked={curtidos} onChange={e=>marcar(e.target.checked)}/> Curtidos por mim</label>
-            </>}
+
         </div>
         <p>{encontrados.length} resultados · Página {atual+1} de {paginas}</p>
         <div className="st-cards">{encontrados.slice(atual*12,atual*12+12).map(i=>
             <button key={i.id} className="st-card" onClick={()=>abrir(i)}>
-                <span>{aba==="meus" ? rotulos[i.visibilidade] : i.categorias[0]??"Geral"} <small>{versao(i)}</small></span>
+                <span>{rotulos[i.visibilidade]} <small>{versao(i)}</small></span>
                 <strong>{i.nome}</strong><small>@{i.autor||"jogador"}</small>
                 <span className="st-resumo">{i.descricao || i.categorias.join(" · ") || (destino?"Usar esta ficha":"Ver detalhes")}</span>
                 <span className="st-rodape"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill={i.curtido?"currentColor":"none"} strokeWidth="2" aria-label="Curtidas"><path d="M12 21 3 12C-3 4 7 0 12 6 17 0 27 4 21 12Z"/></svg>
@@ -58,7 +51,7 @@ function Catalogo({ lista, aba, abrir, destino }) {
     </>;
 }
 
-function Obra({ item, voltar, editar, acao, importar, destino, sistemas, ocupado }) {
+function Obra({ item, voltar, editar, excluir, curtir, importar, destino, sistemas, ocupado }) {
     const [previa, ver] = useState(false);
     const [escolher, escolherDestino] = useState(false);
     const [aviso, avisar] = useState("");
@@ -67,21 +60,27 @@ function Obra({ item, voltar, editar, acao, importar, destino, sistemas, ocupado
     return <div className="st-pilha">
         <div className="st-acoes"><button className="ms-secundario" onClick={voltar}><Icone nome="voltar"/> Voltar</button>
             {item.meu && !destino && <button onClick={()=>editar(item)}>Editar</button>}</div>
-        <article className="st-bloco">
+        <article className="st-bloco com-obra">
             {capaValida(item.capa) && <img className="st-capa" src={item.capa} alt="" referrerPolicy="no-referrer" />}
-            <small>@{item.autor||"jogador"} · {versao(item)} · {rotulos[item.visibilidade]}</small>
-            <h1>{item.nome}</h1>
-            <p>{item.categorias.join(" · ")}</p><p>{item.descricao}</p>
+            <header className="com-cabeca">
+                <Autor item={item}/>
+                <span>{versao(item)} · {rotulos[item.visibilidade]}</span>
+                {item.visibilidade==="publico" && <Curtida item={item} curtir={curtir} ocupado={ocupado}/>}
+            </header>
+            <div className="com-titulo"><h1>{item.nome}</h1><Tags item={item}/></div>
+            {item.descricao && <p>{item.descricao}</p>}
             {item.origem && <p>Adaptado de {item.origem}</p>}
-            <div className="st-acoes"><button onClick={()=>ver(true)}>Visualizar ficha</button>
-                {item.visibilidade==="publico" && <button aria-pressed={item.curtido} disabled={ocupado}
-                    onClick={()=>acao("curtir",{marcar:!item.curtido})}>{item.curtido?"Curtido":"Curtir"} · {item.curtidas}</button>}
+            <div className="st-acoes com-acoes">
+                <button className="ms-secundario" onClick={()=>ver(true)}><Icone nome="ver"/> Visualizar ficha</button>
                 {item.visibilidade!=="privado" && <button className="ms-secundario" onClick={async()=>{
                     try {await navigator.clipboard.writeText(item.codigo); avisar("Código copiado.");}
                     catch {avisar(item.codigo);}
-                }}>Copiar código</button>}
-                {item.tipo==="sistema" && !destino && <button onClick={()=>importar(null)}>Importar sistema completo</button>}
-                <button onClick={()=>destino ? importar(destino) : escolherDestino(true)}>{destino?"Aplicar ficha ao sistema":item.tipo==="sistema"?"Importar somente a ficha":"Usar em um sistema"}</button>
+                }}><Icone nome="copiar"/> Copiar código</button>}
+                {item.tipo==="sistema" && !destino && <button onClick={()=>importar(null)}><Icone nome="importar"/> Importar sistema completo</button>}
+                <button className={item.tipo==="sistema" && !destino?"ms-secundario":""} aria-expanded={destino?undefined:escolher}
+                    onClick={()=>{if(destino) importar(destino); else {escolherDestino(!escolher); confirmar(null);}}}>
+                    <Icone nome="ficha"/> {destino?"Aplicar ficha ao sistema":item.tipo==="sistema"?"Importar somente a ficha":"Usar em um sistema"}
+                </button>
             </div>
             {aviso && <p role="status">{aviso}</p>}
             {escolher && <div className="st-acoes"><button onClick={()=>importar(nova("sistema"))}>Novo sistema</button>
@@ -89,43 +88,52 @@ function Obra({ item, voltar, editar, acao, importar, destino, sistemas, ocupado
             {substituir && <div className="st-acoes">
                 <p>Substituir a ficha de <strong>{substituir.nome}</strong>? Confira o que muda ao <Ajuda termo tema="catalogo" passo="importar" texto="importar somente a ficha"/>. Revise as regras e os vínculos antes de salvar.</p>
                 <button onClick={()=>confirmar(null)}>Cancelar</button>
-                <button onClick={()=>importar(substituir)}>Continuar</button>
+                <button disabled={ocupado} onClick={()=>importar(substituir)}>Continuar</button>
             </div>}
             {item.capitulos.map(c=><section key={c.id}><h2>{c.titulo}</h2><p>{c.texto}</p>
                 {c.exemplo && <blockquote>Exemplo<br/>{c.exemplo}</blockquote>}</section>)}
-            {item.tipo==="sistema" && <Mecanicas item={item}/>}
+            {item.tipo==="sistema" && <section className="com-mecanicas"><Mecanicas item={item}/></section>}
             <details><summary>Histórico de versões</summary>{item.historico?.map((v,i)=><p key={i}>v0.{i} · {new Date(v).toLocaleString("pt-BR")}</p>)}</details>
             {item.meu && !destino && <div className="st-acoes">
                 <button className="ms-secundario" onClick={()=>editar({...item,id:crypto.randomUUID(),nome:(item.nome+" (cópia)").slice(0,80),versao:undefined,visibilidade:"privado",curtidas:0,importacoes:0,curtido:false})}>Duplicar</button>
-                <Segurar disabled={ocupado} confirmar={()=>acao("excluir")}/>
+                <Segurar disabled={ocupado} confirmar={excluir}/>
             </div>}
-            {!item.meu && <details><summary>Denunciar publicação</summary>
-                <form className="st-pilha" onSubmit={e=>{e.preventDefault(); acao("denunciar",Object.fromEntries(new FormData(e.target)));}}>
-                    <select name="motivo" aria-label="Motivo"><option>Direitos autorais</option><option>Privacidade</option><option>Abuso</option><option>Outro</option></select>
-                    <textarea name="detalhe" placeholder="Detalhes opcionais"/><button disabled={ocupado}>Enviar denúncia</button>
-                </form></details>}
+            {!item.meu && <Denuncia item={item}/>}
         </article>
     </div>;
 }
 
-export default function Sistemas({ tipo, sair, comunidade, navegar }) {
+export default function Sistemas({ tipo, sair, comunidade, navegar, denuncias }) {
     const [lista, listar] = useState(undefined);
-    const [sucesso, informar] = useState("");
-    const [entrada, revelar] = useState(false);
     const [falha, falhar] = useState(false);
-    const [erro, avisar] = useState("");
-    const [ocupado, bloquear] = useState(false);
-    const [aba, ir] = useState(comunidade ? "sistema" : "meus");
-    const [obra, ver] = useState(null);
-    const [editor, editar] = useState(null);
-    const [destino, escolher] = useState(null);
     const [tentativa, repetir] = useState(0);
     const nav = useDeslize();
     useEffect(()=>{
         let ativo=true;
-        api("listar").then(d=>{if(ativo) listar(d);}).catch(()=>{if(ativo) falhar(true);});
+        Promise.resolve().then(()=>ativo && catalogo()).then(d=>{if(ativo) listar(d);}).catch(()=>{if(ativo) falhar(true);});
         return ()=>{ativo=false;};
     },[tentativa]);
+    if (falha) return <main className="st"><div className="st-bloco">
+        <h2>Estúdio indisponível</h2>
+        <p>Não foi possível carregar suas criações. Confira a conexão e tente novamente.</p>
+        <button onClick={()=>{falhar(false); repetir(n=>n+1);}}>Tentar novamente</button>
+    </div></main>;
+    if (lista===undefined) return <Carregamento icone="fichas" mensagem={denuncias?"Abrindo denúncias…":comunidade?"Buscando criações da comunidade…":"Buscando suas criações…"}/>;
+    // A consulta já inclui os dois tipos. Reinicie só o conteúdo da aba.
+    return <Estudio key={tipo} {...{tipo, sair, comunidade, navegar, denuncias, lista, listar, nav}}/>;
+}
+
+function Estudio({ tipo, sair, comunidade, navegar, denuncias, lista, listar, nav }) {
+    const [sucesso, informar] = useState("");
+    const [entrada, revelar] = useState(false);
+    const [erro, avisar] = useState("");
+    const [ocupado, bloquear] = useState(false);
+    const [aba, ir] = useState(comunidade ? "sistema" : "meus");
+    const [filtros, filtrar] = useState({ busca:"", ordem:"curtidas" });
+    const [abrindo, carregarObra] = useState(false);
+    const [obra, ver] = useState(null);
+    const [editor, editar] = useState(null);
+    const [destino, escolher] = useState(null);
     async function executar(fn) {
         bloquear(true); avisar("");
         try { await fn(); } catch(e) { avisar(e.code==="P0001" || !e.code ? e.message : "Não foi possível concluir. Confira a conexão e tente novamente."); }
@@ -134,23 +142,44 @@ export default function Sistemas({ tipo, sair, comunidade, navegar }) {
     function abrir(codigo) {
         return executar(async()=>{
             if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(codigo)) throw Error("Confira o código de importação.");
-            const [item] = await api("abrir",{codigo});
+            carregarObra(true);
+            const [item] = await api("abrir",{codigo}).finally(()=>carregarObra(false));
             if (!item) throw Error("Código inválido ou criação privada.");
             informar("");
-            ver(item);
+            ver({...item,fotoAutor:lista.find(i=>i.id===item.id)?.fotoAutor});
         });
     }
-    async function acao(nome, extra={}) {
+    async function curtir(item) {
+        if (ocupado) return;
+        const marcar = !item.curtido;
+        function atualizar(ativo) {
+            const diferenca = Number(ativo)-Number(item.curtido);
+            const mudar = i => i?.id===item.id ? {...i,curtido:ativo,curtidas:Number(item.curtidas)+diferenca,
+                tendencia:Math.max(0,Number(item.tendencia)+diferenca)} : i;
+            listar(itens=>itens.map(mudar));
+            ver(mudar);
+        }
+        atualizar(marcar);
+        await executar(async()=>{
+            try { await api("curtir",{id:item.id,codigo:item.codigo,marcar}); }
+            catch (erro) { atualizar(!marcar); throw erro; }
+        });
+    }
+    function excluir() {
         return executar(async()=>{
-            await api(nome,{id:obra.id,codigo:obra.codigo,...extra});
-            listar(await api("listar"));
-            if (nome==="denunciar") avisar("Denúncia enviada para análise.");
-            if (nome==="excluir") { ver(null); informar(""); }
-            if (nome==="curtir") ver({...obra,curtido:!obra.curtido,curtidas:Number(obra.curtidas)+(obra.curtido?-1:1)});
+            await api("excluir",{id:obra.id,codigo:obra.codigo});
+            listar(itens=>itens.filter(i=>i.id!==obra.id));
+            ver(null);
+            informar("");
         });
     }
     function importar(alvo) {
         executar(async()=>{
+            if (alvo && !alvo.modelo) {
+                const [completo] = await api("abrir",{codigo:alvo.codigo});
+                if (!completo?.meu || completo.versao!==alvo.versao) throw Error("Seu sistema mudou. Reabra a lista antes de importar.");
+                alvo = completo;
+            }
             const origem=obra.nome+" · @"+(obra.autor||"jogador")+" · "+versao(obra);
             const copia=structuredClone(obra.modelo);
             copia.id=crypto.randomUUID();
@@ -160,16 +189,10 @@ export default function Sistemas({ tipo, sair, comunidade, navegar }) {
             editar(novo); ver(null); escolher(null); ir(comunidade ? "sistema" : "meus");
         });
     }
-    if (falha) return <main className="st"><div className="st-bloco">
-        <h2>Estúdio indisponível</h2>
-        <p>Não foi possível carregar suas criações. Confira a conexão e tente novamente.</p>
-        <button onClick={()=>{falhar(false); repetir(n=>n+1);}}>Tentar novamente</button>
-    </div></main>;
-    if (lista===undefined) return <Carregamento icone="fichas" mensagem="Buscando suas criações…"/>;
     if (lista===null) return <Portal sair={sair} ocupado={ocupado} erro={erro}
         aceitar={fechar=>executar(async()=>{
             await api("aceitar");
-            const itens = await api("listar");
+            const itens = await catalogo();
             await fechar();
             revelar(true);
             listar(itens);
@@ -182,13 +205,24 @@ export default function Sistemas({ tipo, sair, comunidade, navegar }) {
         comunidade ? {sistema:"Sistemas",modelo:"Modelos de fichas"} : {meus:"Meus sistemas",modelo:"Meus modelos de fichas"};
     return <main className={entrada ? "st st-chegada" : "st"} onAnimationEnd={e=>{if(e.animationName==="st-revelar") revelar(false);}}>
         {erro && <p className="st-aviso" role="alert">{erro}</p>}
+        {abrindo && <Carregamento mensagem="Abrindo publicação…"/>}
         {editor ? <Construtor inicial={editor} aplicar={!!editor.origem} ocupado={ocupado}
             voltar={()=>{editar(null);avisar("");}}
             importar={item=>{escolher(item);editar(null);ir("meus");}}
-            salvar={item=>executar(async()=>{await api("salvar",prepararSistema(item)); listar(await api("listar"));editar(null);if(comunidade && item.tipo==="sistema") return navegar("Sistema");ir(comunidade ? item.tipo : "meus");informar(item.nome+" salvo"+(item.tipo!==tipo?" em Sistema → Meus sistemas.":"."));})}/>
-        : obra ? <Obra {...{item:obra,executar,acao,importar,destino,sistemas,ocupado}}
+            salvar={item=>executar(async()=>{
+                const dados={...prepararSistema(item)};
+                delete dados.fotoAutor;
+                await api("salvar",dados);
+                if(comunidade && item.tipo==="sistema") return navegar("Sistema");
+                listar(await catalogo());
+                editar(null);
+                ir(comunidade ? item.tipo : "meus");
+                informar(item.nome+" salvo"+(item.tipo!==tipo?" em Sistema → Meus sistemas.":"."));
+            })}/>
+        : obra ? <Obra {...{item:obra,curtir,excluir,importar,destino,sistemas,ocupado}}
             editar={item=>{ver(null);editar(item);}} voltar={()=>{ver(null);avisar("");}}/>
-        : <div className="st-pilha">
+        : denuncias && !destino ? <Moderacao abrir={abrir} abrindo={abrindo}/>
+        : <div className="st-pilha" style={abrindo?{display:"none"}:undefined}>
             {sucesso && <p className="st-aviso" role="status">{sucesso}</p>}
             <header className="ms-capa">
                 <h1>{destino?"Importar ficha":comunidade?"Comunidade":modelos?"Modelos de Fichas":"Sistemas"}</h1>
@@ -203,18 +237,14 @@ export default function Sistemas({ tipo, sair, comunidade, navegar }) {
                     <Ajuda tema={destino || comunidade ? "catalogo" : modelos ? "modelos" : "inicio"}/>
                 </div>
             </header>
-            <Moderacao abrir={abrir} atualizar={async()=>listar(await api("listar"))}/>
-            <nav className="ficha-abas" ref={nav}>{Object.entries(abas).map(([id,n])=>
-                <button key={id} aria-pressed={comunidade || destino ? id===aba : (id==="modelo")===modelos} onClick={()=>comunidade || destino ? ir(id) : navegar(id==="modelo"?"Modelos":"Sistema")}>{n}</button>)}</nav>
-            {aba!=="meus" && <form className="st-acoes" onSubmit={e=>{e.preventDefault();abrir(e.target.codigo.value.trim());}}>
-                <input name="codigo" placeholder="Código de importação" aria-label="Código de importação" required/>
-                <button disabled={ocupado}>Abrir por código</button>
-            </form>}
-            {(!primeiro || aba!=="meus") && <>
-                <h2>{!destino && modelos ? abas.modelo : abas[aba]}</h2>
-                <Catalogo key={aba} {...{aba,destino}} abrir={i=>abrir(i.codigo)}
-                    lista={aba==="meus" ? destino ? lista.filter(i=>i.meu && i.tipo==="modelo") : meus : lista.filter(i=>i.tipo===aba && i.visibilidade==="publico")}/>
-            </>}
+            {(!comunidade || destino) && <nav className="ficha-abas" ref={nav}>{Object.entries(abas).map(([id,n])=>
+                <button key={id} aria-pressed={destino ? id===aba : (id==="modelo")===modelos} onClick={()=>destino ? ir(id) : navegar(id==="modelo"?"Modelos":"Sistema")}>{n}</button>)}</nav>}
+            {aba!=="meus" ? <Comunidade {...{lista,aba,ir,abrir,curtir,ocupado,filtros,filtrar}} abas={destino?null:abas}/> :
+                !primeiro && <>
+                    <h2>{!destino && modelos ? abas.modelo : abas[aba]}</h2>
+                    <MeusItens destino={destino} abrir={i=>abrir(i.codigo)}
+                        lista={destino ? lista.filter(i=>i.meu && i.tipo==="modelo") : meus}/>
+                </>}
         </div>}
     </main>;
 }

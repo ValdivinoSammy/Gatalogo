@@ -94,7 +94,7 @@ function Gerenciamento({ abrir, usuarioId }) {
             </div>
             {modo === "entrar" && <div className="cp-painel">{formulario}</div>}
             <h2 className="cp-divisor">Campanhas atuais {salas && <span>{salas.length}</span>}</h2>
-            {!salas && !erro && <Carregamento icone="campanhas" mensagem="Buscando suas campanhas…" />}
+            {!salas && !erro && <Carregamento parcial icone="campanhas" mensagem="Buscando suas campanhas…" />}
             {salas?.length === 0 && <p className="cp-painel">Você ainda não participa de nenhuma campanha.</p>}
             {salas?.map(sala => (
               <button className="cp-cartao" key={sala.id} onClick={() => abrir(sala)} disabled={ocupado}>

@@ -5,7 +5,7 @@ import Segurar from "../../Segurar.jsx";
 import Icone from "../../Icone.jsx";
 import Carregamento from "../../Carregamento.jsx";
 import { useContext, useEffect, useRef, useState } from "react";
-import { mensagemBanco } from "../../../services/banco.js";
+import { carregarInventario, mensagemBanco } from "../../../services/banco.js";
 import Foto from "../../Foto.jsx";
 import { FichaContext } from "../../../contexts/FichaContext.jsx";
 import "./FGerenciamento.css";
@@ -15,6 +15,7 @@ function FichasGerenciamento(props) {
   const { iniciarEdicao, resetarFicha, banco } = useContext(FichaContext);
   const { salvarFicha, excluirFicha, salvarColecao, excluirColecao } = banco;
   const [erroBanco, setErroBanco] = useState("");
+  const [abrindo, abrir] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [opSelected, setopSelected] = useState("Todas");
   const [hiddenD, sethiddenD] = useState(true);
@@ -50,7 +51,7 @@ function FichasGerenciamento(props) {
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([banco.listarColecoes(), banco.listarFichas()])
+    Promise.resolve().then(() => ativo ? Promise.all([banco.listarColecoes(), banco.listarFichas()]) : [[], []])
       .then(([listas, registros]) => {
         if (!ativo) return;
         setColecoes(listas);
@@ -94,14 +95,27 @@ function FichasGerenciamento(props) {
     setFichas(anteriores => anteriores.filter(item => item.id !== dialogo.ficha.id));
   }
 
+  async function editarFicha(ficha) {
+    let completa = ficha;
+    if (ficha.inventario?.some(item => item.caminhoImagem && !item.imagem)) {
+      abrir(true);
+      try {
+        completa = { ...ficha, inventario: await carregarInventario(ficha.inventario) };
+      } catch (erro) {
+        setErroBanco(mensagemBanco(erro));
+        abrir(false);
+        return;
+      }
+    }
+    if (completa.modeloFicha) return props.setFichaShow(completa);
+    iniciarEdicao(completa);
+    props.setFichaShow("FichaEdicao");
+  }
+
   function acoesDaFicha(ficha) {
     return (
       <div className="ficha-edit">
-        <button data-tom="info" onClick={() => {
-          if (ficha.modeloFicha) return props.setFichaShow(ficha);
-          iniciarEdicao(ficha);
-          props.setFichaShow("FichaEdicao");
-        }}>
+        <button data-tom="info" onClick={() => editarFicha(ficha)}>
           Editar
         </button>
 
@@ -208,6 +222,7 @@ function FichasGerenciamento(props) {
   }
 
 
+  if (abrindo) return <Carregamento mensagem="Abrindo a ficha e o inventário…"/>;
   return (
     <div className='box'>
       <div className="fichas-banner">
@@ -223,7 +238,7 @@ function FichasGerenciamento(props) {
       </div>
 
       {erroBanco && <p className="m-limite" role="alert">{erroBanco}</p>}
-      {carregando ? <Carregamento icone="fichas" mensagem="Buscando suas fichas…" /> : (
+      {carregando ? <Carregamento parcial icone="fichas" mensagem="Buscando suas fichas…" /> : (
       <div className="m-limite d-f gap-20">
         <div className="mb">
           <div className="ficha-card-lateral fs-0">

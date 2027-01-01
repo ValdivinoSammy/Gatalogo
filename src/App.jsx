@@ -7,7 +7,7 @@ import TelaInicial from './componentes/TelaInicial/TelaInicial';
 import Ficha from './componentes/Ficha/Ficha';
 import Campanha from './componentes/Campanha/Campanha';
 import Conta from './componentes/Conta/Conta.jsx';
-import { acompanharSessao, authConfigurado } from './services/auth.js';
+import { acompanharSessao, authConfigurado, obterCliente } from './services/auth.js';
 import { carregarPerfil, mensagemBanco } from './services/banco.js';
 import './App.css';
 import './styles/semantica.css';
@@ -31,6 +31,18 @@ function App() {
   }, []);
 
   const usuarioId = sessao?.user.id;
+  const [moderadorId, definirModerador] = useState(null);
+  const moderador = !!usuarioId && usuarioId === moderadorId;
+  const denuncias = conteudoAtual === "Denúncias";
+  useEffect(() => {
+    if (!usuarioId) return;
+    let ativo = true;
+    // O servidor retorna null para usuários comuns e uma lista (até vazia) para moderadores.
+    obterCliente().rpc("moderar_estudio").then(({ data }) => {
+      if (ativo) definirModerador(Array.isArray(data) ? usuarioId : null);
+    });
+    return () => { ativo = false; };
+  }, [usuarioId]);
   const [perfil, setPerfil] = useState(null);
   const perfilAtual = perfil?.id === usuarioId ? perfil : null;
 
@@ -56,8 +68,8 @@ function App() {
 
   return (
     <>
-      <Header usuario={sessao?.user} foto={perfilAtual?.imagem} />
-      {conteudoAtual === "Inicio" && <TelaInicial />}
+      <Header moderador={moderador} usuario={sessao?.user} foto={perfilAtual?.imagem} />
+      {(conteudoAtual === "Inicio" || (denuncias && !moderador)) && <TelaInicial />}
       <FichaProvider key={"fichas-" + (modoLocal ? "local" : usuarioId || "visitante")} dono={modoLocal ? null : usuarioId}>
         {conteudoAtual === "Fichas" && (
           carregandoSessao || (usuarioId && !perfilAtual) ? <Carregamento icone="fichas" mensagem="Buscando suas fichas…" /> :
@@ -70,11 +82,11 @@ function App() {
       {conteudoAtual === "Campanhas" && (carregandoSessao
         ? <Carregamento icone="campanhas" mensagem="Buscando suas campanhas…" />
         : <Campanha key={"campanha-" + usuarioId} usuarioId={usuarioId} />)}
-      {["Sistema","Modelos","Comunidade"].includes(conteudoAtual) && (
-        <Suspense fallback={<Carregamento icone="fichas" mensagem="Abrindo modelos…" />}>
+      {((denuncias && moderador) || ["Sistema","Modelos","Comunidade"].includes(conteudoAtual)) && (
+        <Suspense fallback={<Carregamento icone="fichas" mensagem={denuncias?"Abrindo denúncias…":conteudoAtual==="Comunidade"?"Abrindo a comunidade…":"Abrindo o estúdio…"} />}>
           {carregandoSessao ? <Carregamento icone="perfil" mensagem="Verificando sua sessão…" />
             : !usuarioId ? <Conta aoEntrar={concluirLogin} />
-            : <Sistemas comunidade={conteudoAtual==="Comunidade"} navegar={pagina=>{setConteudoAtual(pagina); setselectedAtual(pagina==="Modelos"?"Sistema":pagina);}} key={usuarioId + conteudoAtual} tipo={conteudoAtual === "Modelos" ? "modelo" : "sistema"} sair={() => { setConteudoAtual("Inicio"); setselectedAtual("Inicio"); }} />}
+            : <Sistemas denuncias={denuncias} comunidade={conteudoAtual==="Comunidade"} navegar={pagina=>{setConteudoAtual(pagina); setselectedAtual(pagina==="Modelos"?"Sistema":pagina);}} key={usuarioId + (denuncias ? "Denúncias" : conteudoAtual === "Comunidade" ? "Comunidade" : "Estudio")} tipo={conteudoAtual === "Modelos" ? "modelo" : "sistema"} sair={() => { setConteudoAtual("Inicio"); setselectedAtual("Inicio"); }} />}
         </Suspense>
       )}
       {(perfilAberto || conteudoAtual === "Conta") && <Conta key={"conta-" + usuarioId} voltar={perfilAberto ? () => setPerfilAberto(false) : undefined} perfil={perfilAtual} aoSalvar={setPerfil} sessao={sessao} carregando={carregandoSessao} aoEntrar={concluirLogin} />}

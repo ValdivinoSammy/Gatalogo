@@ -3,7 +3,7 @@ import { abrirPeloBotao, useDeslize } from "../movimento.js";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { obterCliente } from "../../services/auth.js";
 import { resultado } from "../../services/banco.js";
-import { servidor } from "../Sistema/estudio.js";
+import { catalogo } from "../Sistema/estudio.js";
 import Icone from "../Icone.jsx";
 import "./modeloSala.css";
 import "./novaCampanha.css";
@@ -34,7 +34,7 @@ export default function NovaCampanha({ abrir, voltar }) {
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([resultado(obterCliente().rpc("modelo_base")), servidor("listar").then(itens=>(itens??[]).filter(i=>i.meu && i.tipo==="sistema")).catch(e=>{if(e.code==="PGRST202") return []; throw e;})])
+    Promise.all([resultado(obterCliente().rpc("modelo_base")), catalogo(true).then(itens=>itens??[]).catch(e=>{if(e.code==="PGRST202") return []; throw e;})])
       .then(([padrao, lista]) => {
         if (!ativo) return;
         definirBase(padrao);

@@ -1,4 +1,8 @@
 const caminhos = {
+    bandeira:"M5 21V4q4-3 8 0t7 0v10q-4 3-8 0t-7 0",
+    copiar:"M8 8h12v13H8zM4 16H3V3h12v1",
+    ver:"M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    importar:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
     equilibrio: "M12 3v17m-5 1h10M3 7l9-2 9 2M5 7l-3 7h6L5 7m14 0-3 7h6l-3-7M2 14q3 5 6 0m8 0q3 5 6 0",
     nivel: "M4 15l8-7 8 7M4 20l8-7 8 7M12 2v2",
     regra: "M12 2l9 10-9 10L3 12zM12 7v10m-4-5h8",

@@ -2,7 +2,7 @@ import { useContext, useLayoutEffect, useRef, useState } from "react";
 import Foto from "../../Foto.jsx";
 import { MenuContext } from "../../../contexts/MenuContext";
 
-export default function Menu({ fecharMenu, usuario, imagem }) {
+export default function Menu({ fecharMenu, usuario, imagem, moderador }) {
     const { setPerfilAberto, setConteudoAtual, selectedAtual, setselectedAtual, iconPerfil } = useContext(MenuContext);
     const [fotoComErro, setFotoComErro] = useState(null);
     const foto = usuario?.user_metadata?.avatar_url || usuario?.user_metadata?.picture;
@@ -25,7 +25,7 @@ export default function Menu({ fecharMenu, usuario, imagem }) {
         const observador = new ResizeObserver(posicionar);
         for (const item of grupo.children) observador.observe(item);
         return () => observador.disconnect();
-    }, [selectedAtual]);
+    }, [selectedAtual, moderador]);
 
     function navegar(pagina) {
         setConteudoAtual(pagina);
@@ -50,6 +50,8 @@ export default function Menu({ fecharMenu, usuario, imagem }) {
                     onClick={() => navegar("Sistema")}>Sistema</button>
                 <button type="button" className="item-list" aria-current={selectedAtual === "Comunidade" ? "page" : undefined}
                     onClick={() => navegar("Comunidade")}>Comunidade</button>
+                {moderador && <button type="button" className="item-list" aria-current={selectedAtual === "Denúncias" ? "page" : undefined}
+                    onClick={() => navegar("Denúncias")}>Denúncias</button>}
             </nav>
             <div className="item-list perfil">
                 <button type="button" className={usuario ? "conta-atalho conta-atalho-avatar" : "conta-atalho"}

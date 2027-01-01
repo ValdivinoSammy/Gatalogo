@@ -66,3 +66,60 @@
 @media (prefers-reduced-motion: reduce) {
     .carregamento, .carregamento-anel { animation: none; }
 }
+
+.espera-gato { grid-column:1/-1; flex:1;display:grid;justify-items:center;align-content:center;min-height:55vh;color:var(--cor-texto-secundario); }
+.espera-gato svg {width:min(260px,75vw);filter:drop-shadow(0 0 7px #cdaaff44)}
+.espera-gato p {margin:12px 0;font:600 1rem Lora,serif}
+@media(prefers-reduced-motion:no-preference){
+  .espera-gato svg * {animation-duration:2.8s;animation-iteration-count:infinite}
+  .g-pata {transform-origin:120px 103px;animation-name:patinha}
+  .g-cabeca {transform-origin:118px 96px;animation-name:acompanhar}
+  .g-olho {transform-origin:0 72px;animation-name:piscar-gato}
+  .g-pupila {animation-name:gato-olhar}
+  .g-corpo {transform-origin:68px 130px;animation-name:gato-respirar}
+  .g-sino {transform-origin:129px 104px;animation-name:gato-sino}
+  .g-cauda {transform-origin:54px 105px;animation-name:abanar}
+  .g-rolar,.g-sombra,.g-dado {animation-timing-function:linear}
+  .g-rolar,.g-sombra {animation-name:gato-rolar}
+  .g-salto {animation-name:gato-saltar}
+  .g-dado {transform-origin:195px 110px;animation-name:gato-girar}
+  .g-estrelas {transform-origin:220px 55px;animation-name:faisca-gato}
+}
+@keyframes patinha {
+  12% {transform:translate(-9px,-2px) rotate(-16deg)}
+  18% {transform:translate(-6px,-4px) rotate(-19deg)}
+  24% {transform:translate(9px,1px) rotate(3deg)}
+  34% {transform:translate(14px,3px) rotate(-3deg)}
+  55%,75% {transform:translate(-8px,3px)}
+  92% {transform:translate(2px,2px)}
+}
+@keyframes acompanhar {
+  15% {transform:translate(-4px,4px) rotate(7deg)}
+  25% {transform:translate(3px,2px) rotate(3deg)}
+  37% {transform:translate(7px,-7px) rotate(-8deg)}
+  53% {transform:translate(8px,1px) rotate(2deg)}
+  61% {transform:translate(6px,-2px) rotate(-2deg)}
+  86% {transform:translate(2px,3px) rotate(6deg)}
+}
+@keyframes gato-olhar {0%,20%,100%{transform:translateY(1px)}34%{transform:translate(1px,-2px)}54%,68%{transform:translate(1px,0)}}
+@keyframes piscar-gato {68%,75%{transform:scaleY(1)}71%{transform:scaleY(.06)}}
+@keyframes gato-respirar {16%{transform:scaleY(.96)}44%{transform:scaleY(1.06)}}
+@keyframes gato-sino {15%{transform:rotate(15deg)}30%{transform:rotate(-29deg)}45%{transform:rotate(19deg)}65%{transform:rotate(-7deg)}}
+@keyframes abanar {21%{transform:rotate(-18deg)}53%{transform:rotate(17deg)}76%{transform:rotate(-6deg)}}
+@keyframes gato-rolar {
+  0%,22%,96%,100% {transform:translateX(0)}
+  51% {transform:translateX(58px)}
+  64% {transform:translateX(65px);animation-timing-function:ease-in-out}
+}
+@keyframes gato-girar {
+  0%,22%,96%,100% {transform:rotate(0)}
+  51% {transform:rotate(160deg)}
+  64% {transform:rotate(186deg);animation-timing-function:ease-in-out}
+}
+/* Impulso e gravidade independentes do movimento horizontal. */
+@keyframes gato-saltar {
+  22%,51%,65% {transform:translateY(0);animation-timing-function:ease-out}
+  36% {transform:translateY(-34px);animation-timing-function:ease-in}
+  58% {transform:translateY(-8px);animation-timing-function:ease-in}
+}
+@keyframes faisca-gato {0%,22%,57%,100%{opacity:0;transform:scale(.25)}36%{opacity:1;transform:scale(1.1)}}
